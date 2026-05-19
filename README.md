@@ -5,7 +5,7 @@
 [![Tests](https://github.com/tarun1219/infraagent/workflows/Tests/badge.svg)](https://github.com/tarun1219/infraagent/actions)
 [![Paper](https://img.shields.io/badge/Paper-Preprint-brightgreen.svg)](#citation)
 
-**Paper:** *"Prevention Over Repair: Quantifying the RAG-vs-Self-Correction Asymmetry in LLM-Generated Infrastructure-as-Code"*
+**Paper:** *"IaCBench: How Reliably Do Large Language Models Generate Secure Infrastructure-as-Code?"*
 
 ## Key Finding
 

@@ -78,11 +78,15 @@ security failures more effectively than SC (which only signals *what is wrong*).
 ## Citation
 
 ```bibtex
-@misc{infraagent2026,
-  title  = {Prevention Over Repair: Quantifying the RAG-vs-Self-Correction
-            Asymmetry in LLM-Generated Infrastructure-as-Code},
-  author = {Anonymous},
-  year   = {2026}
+@article{tiwari2026iacbench,
+  title   = {IaCBench: How Reliably Do Large Language Models Generate Secure
+             Infrastructure-as-Code? A Multi-Language Benchmark and Empirical
+             Study of Frontier Models},
+  author  = {Tiwari, Tarun and Gupta, Radhika},
+  year    = {2026},
+  journal = {Available at SSRN},
+  note    = {Preprint, under review at The Journal of Systems \& Software},
+  url     = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6829506}
 }
 ```
 

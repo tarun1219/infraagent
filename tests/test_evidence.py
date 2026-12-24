@@ -63,6 +63,8 @@ def test_manuscript_tables_and_figures():
     verify(source, summary)
     assert direction_interval(0, 0) is None
     assert direction_interval(2, 0) == pytest.approx((.025**.5, 1.))
+    with pytest.raises(ValueError, match="single-model omissions"):
+        verify(source.replace("(-4,+6)", "(-4,+5)"), summary)
     with pytest.raises(ValueError, match="Figure 1"):
         verify(source.replace("{4o B}{144}", "{4o B}{140}"), summary)
     with pytest.raises(ValueError, match="Figure 2"):

@@ -1,0 +1,164 @@
+For source inspection only. Snapshot 64cf601, analysis/run_llm_evaluation.py
+
+Lines 63–79
+
+def get_rag_context(task: dict) -> str:
+    """Return a short relevant snippet from RAG corpus for the task."""
+    lang = task.get("language", "")
+    category = task.get("category", "").lower().replace(" ", "-")
+    corpus_dir = RAG_CORPUS_DIR / lang
+    if not corpus_dir.exists():
+        return ""
+    # Try to find a matching doc by category keyword
+    best = ""
+    for doc in corpus_dir.glob("*.md"):
+        if any(kw in doc.stem for kw in category.split("-")):
+            content = doc.read_text(errors="replace")
+            best = content[:1500]
+            break
+    if not best and list(corpus_dir.glob("*.md")):
+        best = list(corpus_dir.glob("*.md"))[0].read_text(errors="replace")[:1500]
+    return best
+
+Lines 133–151
+
+def _heuristic_tf_valid(code: str) -> bool:
+    opens = code.count("{")
+    closes = code.count("}")
+    has_block = any(kw in code for kw in ("resource", "data", "module", "variable", "output"))
+    return abs(opens - closes) <= 2 and has_block
+
+
+def _heuristic_security_score(code: str, lang: str) -> float:
+    if lang == "kubernetes":
+        dangerous = ["privileged: true", "hostNetwork: true",
+                     "allowPrivilegeEscalation: true", "runAsRoot: true"]
+    elif lang == "terraform":
+        dangerous = ["publicly_accessible = true", 'encryption = "none"',
+                     "encrypted = false", "enable_dns_hostnames = false"]
+    else:
+        dangerous = ["USER root", ":latest", "apt-get install -y"]
+    hits = sum(1 for d in dangerous if d in code)
+    return round(max(0.0, 1.0 - hits * 0.25), 4)
+
+
+Lines 153–225
+
+def run_checkov(filepath: str) -> dict:
+    result = {"passed": 0, "failed": 0, "score": 0.0}
+    try:
+        cmd = ["checkov", "-f", filepath, "--output", "json", "--quiet", "--compact"]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60, env=ENV)
+        raw = proc.stdout.strip()
+        if not raw:
+            return result
+        data = json.loads(raw)
+        if isinstance(data, list):
+            data = next((x for x in data if isinstance(x, dict) and "summary" in x), {})
+        summary = data.get("summary", {})
+        passed = int(summary.get("passed", 0))
+        failed = int(summary.get("failed", 0))
+        total = passed + failed
+        result["passed"] = passed
+        result["failed"] = failed
+        result["score"] = round(passed / total, 4) if total > 0 else 1.0
+    except Exception:
+        pass
+    return result
+
+
+def run_kubeconform(filepath: str) -> bool:
+    try:
+        cmd = ["kubeconform", "-strict", "-summary", filepath]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30, env=ENV)
+        return proc.returncode == 0
+    except Exception:
+        return _yaml_parse_valid(filepath)
+
+
+def validate_code(code: str, lang: str) -> dict:
+    ext = {"kubernetes": ".yaml", "terraform": ".tf", "dockerfile": "Dockerfile"}[lang]
+    suffix = ext if ext != "Dockerfile" else ""
+    prefix = "eval_" if ext != "Dockerfile" else "Dockerfile"
+
+    with tempfile.TemporaryDirectory(prefix="llmeval_") as tmp:
+        if lang == "dockerfile":
+            fpath = os.path.join(tmp, "Dockerfile")
+        else:
+            fpath = os.path.join(tmp, f"generated{ext}")
+        with open(fpath, "w") as f:
+            f.write(code)
+
+        # L1 Syntax
+        if lang == "kubernetes":
+            syntax_valid = _yaml_parse_valid(fpath)
+        elif lang == "terraform":
+            syntax_valid = _heuristic_tf_valid(code)
+        else:
+            syntax_valid = len(code.strip()) > 10 and "FROM" in code
+
+        # L2 Schema (K8s only)
+        schema_valid = run_kubeconform(fpath) if lang == "kubernetes" else syntax_valid
+
+        # L3 Security — use checkov if it ran any checks, else heuristic
+        ck = run_checkov(fpath)
+        checkov_ran = (ck.get("passed", 0) + ck.get("failed", 0)) > 0
+        sec_score = ck["score"] if checkov_ran else _heuristic_security_score(code, lang)
+        sec_compliant = sec_score >= 0.5
+
+        # L4 Functional
+        functional = syntax_valid and schema_valid and sec_compliant
+
+    return {
+        "syntax_valid": syntax_valid,
+        "schema_valid": schema_valid,
+        "security_score": sec_score,
+        "checkov_passed": ck.get("passed", 0),
+        "checkov_failed": ck.get("failed", 0),
+        "security_compliant": sec_compliant,
+        "functional_correct": functional,
+
+Lines 247–288
+
+def evaluate_task(task: dict, api_key: str, use_rag: bool) -> dict:
+    prompt = task["prompt"]
+    lang = task["language"]
+
+    if use_rag:
+        ctx = get_rag_context(task)
+        if ctx:
+            prompt = f"Reference examples:\n{ctx}\n\n---\nTask:\n{prompt}"
+
+    result = {
+        "task_id": task["task_id"],
+        "language": lang,
+        "difficulty": task.get("difficulty", ""),
+        "category": task.get("category", ""),
+        "use_rag": use_rag,
+        "attempts": [],
+        "final_functional": False,
+        "self_corrections": 0,
+    }
+
+    code = ""
+    validation = {}
+    for attempt in range(1 + MAX_SELF_CORRECTIONS):
+        try:
+            if attempt == 0:
+                code = strip_fences(call_gpt4o(prompt, api_key))
+            else:
+                correction_prompt = build_correction_prompt(task["prompt"], code, validation)
+                code = strip_fences(call_gpt4o(correction_prompt, api_key))
+                result["self_corrections"] += 1
+
+            time.sleep(REQUEST_DELAY)
+            validation = validate_code(code, lang)
+            result["attempts"].append({
+                "attempt": attempt + 1,
+                "functional_correct": validation["functional_correct"],
+                "syntax_valid": validation["syntax_valid"],
+                "schema_valid": validation["schema_valid"],
+                "security_score": validation["security_score"],
+            })
+
+            if validation["functional_correct"]:

@@ -1,6 +1,6 @@
 # IaCBench and InfraAgent
 
-[Full IEEE-format paper (PDF)](paper/audit.pdf) · [LaTeX source](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
+[AIST 2027 full-paper manuscript (PDF)](paper/audit.pdf) · [LaTeX source](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
 
 This six-page retrospective self-audit examines a 150-task snapshot of IaCBench. It contains 50 Kubernetes, 50 Terraform and 50 Dockerfile prompts, each divided evenly across five difficulty levels. The separate Python benchmark in iachench/benchmark.py is an expanded historical dataset.
 
@@ -19,7 +19,7 @@ B and C are baseline and context **labels**. Both allowed retries. A pass requir
 
 ## Sensitivity checks
 
-Excluding Mini leaves 449 pairs. Baseline leads by 11 first-attempt passes and trails by four final passes. Across all four models, levels 1–3 account for all six additional final passes under the context label. Levels 4 and 5 tie. These are descriptive comparisons under the archived scoring rule.
+The reversal in pass counts persists when each model is omitted in turn. Excluding Mini leaves 449 pairs. Baseline leads by 11 first-attempt passes and trails by four final passes. Across all four models, levels 1–3 account for all six additional final passes under the context label. Levels 4 and 5 tie. These are descriptive comparisons under the archived scoring rule.
 
 ## Development
 

@@ -1,25 +1,30 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{booktabs}
 \usepackage{url}
+\usepackage{iftex}
+\ifPDFTeX\usepackage{times}\else
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\fi
 \usepackage{color}
 \definecolor{ink}{rgb}{0.08,0.23,0.36}
 \definecolor{teal}{rgb}{0.02,0.44,0.43}
 \begin{document}
-\title{What Does a Passing IaC Test Measure?\\A Paired Audit of IaCBench Attempt Logs}
-\author{\IEEEauthorblockN{Anonymous submission}}
+\title{What Does a Passing Infrastructure Test Measure?\\A Paired Audit of IaCBench}
+
 \maketitle
 \begin{abstract}
-In a retrospective self-audit of IaCBench, we examine 1,200 archived records for four language models on 150 Kubernetes, Terraform, and Dockerfile tasks. After removing a rate-limited pair, we examine 599 matched pairs. Raising the first-attempt security score threshold from 0.50 to 0.75 changes 123 GPT decisions, all on Terraform, and eight Claude decisions, all on Dockerfiles. Of 200 Claude Terraform first attempts with a perfect security score, 22 fail structural checks. Excluding a model with uncertain prompt delivery, the context-labelled arm trails by 11 first passes but leads by four after retries. Under the original decision rule, final pass counts differ by at most two tasks per model across condition labels. An unused retrieval prompt in one runner and missing scanner provenance limit interpretations of model rankings and retrieval effects. Our offline audit distinguishes recorded validation outcomes from evidence of task satisfaction.
+A benchmark can accept generated infrastructure without checking whether it implements the request. We audit 1,200 archived trajectories from four language models on 150 Kubernetes, Terraform and Dockerfile tasks. We retain 599 matched pairs after excluding an interrupted pair. Raising the score threshold from 0.50 to 0.75 changes 131 first-attempt decisions, 123 on Terraform and eight on Dockerfiles. Among 200 Claude Terraform first attempts with maximum security scores, 22 fail structural checks. The context-labelled arm trails by nine first passes and leads by six after retries. This reversal persists when each model is omitted in turn. Missing programs, incomplete scanner records and an apparently unused prompt prevent attribution to retrieval. We give a procedure for testing whether an evaluation rule distinguishes an acceptable program from a task-specific failure.
 \end{abstract}
 \begin{IEEEkeywords}
-Infrastructure as code, software measurement, reproducibility, code generation
+Infrastructure as code, test oracles, AI testing, reproducibility, code generation
 \end{IEEEkeywords}
 \section{Introduction}
 A deployment engineer who sees a reported success rate of 100\% needs to know the denominator, the permitted number of attempts and the criterion for success. In IaCBench, one model reaches 150 passes out of 150 after retries. On the first attempt it ties its baseline at 145, with eight individual tasks changing outcome. An engineer operating with a single generation per request would face a different decision from one allowed to retry failed requests.
 
 Infrastructure as code (IaC) makes the distinction particularly important. Consider an application that reads a Kubernetes ConfigMap named \texttt{app-config}. A manifest with the wrong name can be valid YAML, conform to the schema, and satisfy a security scanner. The application still cannot read its configuration. A second manifest can name the object correctly while omitting a required key. Each error calls for a test of the request itself.
 
-The IaCBench preprint \cite{prior} presents a benchmark and compares generation strategies. This retrospective self-audit shares authorship and underlying data with that work. We revisit the same four models and requests \cite{repo}. Our unit of analysis is the recorded decision. We examine how its interpretation changes with the score cutoff, retry budget and evidence of prompt delivery. We claim no independent replication or new generations.
+The IaCBench preprint reports 100\% correctness for one configuration \cite{prior}. This retrospective self-audit shares authorship with that study and reuses its benchmark, four models and observations \cite{repo}. We ask what that headline establishes. We reconstruct the acceptance rule, identify decisions sensitive to its parameters and test the interpretation of the reported comparisons. This is a secondary analysis of the same data. It adds no new model generations or independent replication.
 
 We ask three research questions.
 \begin{enumerate}
@@ -28,7 +33,7 @@ We ask three research questions.
 \item[\textbf{RQ3}] Which claims about retrieval, security and task fulfillment can the archived measurements support?
 \end{enumerate}
 
-Our contributions are a matched accounting of 599 complete pairs across two releases, a decomposition of threshold sensitivity by language, and a source-level audit that distinguishes a condition label from evidence that the model received a particular prompt. We supply an offline consistency checker and specify the additional evidence needed to audit deployment claims.
+We distinguish three sources of evidence. These are a decision recoverable from the logs, an implementation path visible in source, and a property of the generated program. Only the first two are available here. This distinction guides a reusable check of the test oracle, the rule that decides whether an output meets a requirement.
 
 \section{Related Work}
 \subsection{What an evaluator can establish}
@@ -98,7 +103,7 @@ Let $N_m$ be the number of retained tasks for model $m$. For arm $a$ define $A_{
 \]
 counts the decisions that change solely because of the threshold. Here $v_i$ is the schema flag of the first attempt. Stratifying this sum by language partitions the loss without double counting within an arm. We evaluate $0$, $0.50$, $0.75$, $0.90$ and $1.00$. Zero isolates the two structural flags. The other cutoffs probe the archived rule, the next quarter point, a high threshold and the maximum. These exploratory choices are not proposed deployment standards.
 
-The signed effect is $(W-L)/N_m$ and the switching fraction is $(W+L)/N_m$. Equal marginal counts can hide offsetting switches. We also remove Mini as a sensitivity check and stratify by the five recorded difficulty levels. These descriptive analyses reuse tasks across models.
+The signed effect is $(W-L)/N_m$ and the switching fraction is $(W+L)/N_m$. Equal marginal counts can hide offsetting switches. We omit each model in turn and stratify by the five recorded difficulty levels. These descriptive analyses reuse tasks across models.
 
 For each stage we report the difference in percentage points and a separate measure of uncertainty about the direction of switches. Under an independent binomial model for discordant pairs, let $\theta$ denote the probability that a switch favors C. We invert the two binomial tails at 0.025 each to obtain a 95\% Clopper--Pearson interval for $\theta$ \cite{cp}. The denominator is $W+L$, so this interval describes direction among switches, not the change in pass rate across all tasks. These are pointwise intervals under a working model. Related prompts may violate independence.
 
@@ -220,7 +225,7 @@ The 4o arms consume 159 and 165 scored attempts for the same 146 final passes. A
 \subsection{How the retry budget changes the summary}
 Across all retained pairs, B starts nine passes ahead of C (545 versus 536) and finishes six behind (570 versus 576). This reversal is an accounting result. B adds 25 passes in 86 additional attempts, and C adds 40 in 93. The difference of 15 added passes more than offsets the initial nine. The arms expose different sets of tasks to retries, so these ratios do not identify the benefit of a particular correction strategy.
 
-The model-level breakdown matters. Mini accounts for 110 of the 179 extra attempts and adds 13 passes in each arm. For 4o, the difference between one and six added passes removes the five-task first-attempt advantage of B. For Haiku, eight and sixteen added passes turn a six-task B advantage into a two-task C advantage. Sonnet begins tied and adds three and five passes. These arithmetic decompositions explain how small final differences coexist with distinct first-attempt outcomes.
+A simple accounting check applies to any benchmark reporting first and final pass counts on the same cases. Write $D_1=C_1-B_1$ and let $R_a$ be the net gain after retries in arm $a$. Then $D_f=D_1+R_C-R_B$. When $D_1<0$, the comparison reverses exactly when $R_C-R_B>|D_1|$. Here $40-25>9$. This identifies the stage at which the ranking changes, without attributing the change to a specific repair mechanism.
 
 \begin{figure}[t]
 \centering
@@ -250,8 +255,8 @@ The model-level breakdown matters. Mini accounts for 110 of the 179 extra attemp
 
 Figure~\ref{fig:retry} shows why a single final number can mislead an operator with a fixed call budget. It also illustrates a limit of aggregation. The pooled final gain of six does not constitute six independent wins on distinct requests. The model-specific paired counts in Table~\ref{pairs} retain the opposing switches that the aggregate difference discards.
 
-\subsection{Sensitivity to the Mini runner and difficulty}
-Excluding Mini leaves 449 pairs. B and C pass 429 and 418 first attempts, then 441 and 445 final attempts. The direction still reverses. This check removes one known prompt-path concern. It cannot verify delivery in the other arms.
+\subsection{Sensitivity to model inclusion and task difficulty}
+Excluding Mini leaves 449 pairs. B and C pass 429 and 418 first attempts, then 441 and 445 final attempts. The reversal also survives each other omission. In order of omitted model (4o, Mini, Haiku, Sonnet), the first and final differences $C-B$ are $(-4,+6)$, $(-11,+4)$, $(-3,+4)$ and $(-9,+4)$. These overlapping subsets show that no single model is necessary for the reversal. They do not verify context delivery or establish a population effect.
 
 Table~\ref{difficulty} locates the six-pass final advantage in levels 1--3. C trails on the first attempt at every level. At levels 4 and 5 it reaches parity after retries. Neither arm declines monotonically as the assigned level increases. A harder label may describe the requested infrastructure without making the particular validation tests harder to pass.
 
@@ -274,7 +279,7 @@ Level & Pairs & First B/C & Final B/C & Final C minus B\\
 \subsection{How much disagreement remains after retries?}
 On first attempts 4o has seven discordant pairs, Mini fourteen, Haiku sixteen and Sonnet eight. After retries the corresponding counts are four, six, two and two. For Haiku the fraction of tasks with different outcomes falls from $16/149$ (10.7\%) to $2/149$ (1.3\%). Even in the first comparison, the signed difference is only $-6/149$ because five gains offset part of the eleven losses. Reporting just the signed difference would omit those five gains.
 
-All final exact probabilities are at least 0.50. For Sonnet B already passes 148 requests, leaving at most two opportunities for C to improve without a countervailing loss. Even the best possible C outcome on this fixed baseline therefore cannot produce a two-sided exact probability below 0.50 in the direction of improvement. The same constraint applies to Haiku after the exclusion. This ceiling is a property of the comparison and its baseline. It is independent of the quality of the implementation.
+The Sonnet baseline leaves only two possible gains. Even if both favor C, the smallest attainable two-sided exact probability in that direction is 0.50. Haiku has the same ceiling after exclusion. The design has little resolution for detecting further improvements.
 
 \section{Discussion}
 \subsection{A claim-by-claim reading of the archive}
@@ -284,17 +289,24 @@ All final exact probabilities are at least 0.50. For Sonnet B already passes 148
 
 \textit{Can the release establish a retrieval effect?} The observed differences involve complete generation and retry paths. The prompt-construction issue in Mini means that even the existence of a treatment contrast is uncertain. For 4o, the source shows a context path, but the retrieved file and transmitted prompt are absent. The release supports descriptive paired comparisons. A causal estimate would additionally require reliable delivery evidence, control of ordering and variation across inference calls.
 
-\subsection{A CI/CD decision for each evidence layer}
-Consider the first task for each language. A pipeline can parse the ConfigMap and compare its namespace, name and data map with the request. A negative fixture changes \texttt{APP\_ENV} while preserving both keys. For the S3 task the pipeline must resolve the bucket argument, tags and provider region. An unresolved expression warrants review. Finding a bucket string in a comment proves nothing about the planned resource. For the Dockerfile, inspect the final runtime stage and command before testing the requested port in isolation.
+\subsection{Testing the oracle before trusting the score}
+A transferable check starts with a required property $P$ and a valid witness $x$. Construct a variant $x'$ that violates $P$ while preserving the inputs to the gate. For example, change the requested ConfigMap name from \texttt{app-config} to a different legal name, keeping its keys and values. If both variants have the same $(s,v,q)$, then $G_t(x)=G_t(x')$ for every threshold $t$. No choice of cutoff can detect this missing requirement. This is a logical implication. The logs cannot establish how often such variants occurred.
 
-A practical pipeline would record parsing, policy and task checks separately. Block promotion on a failed mandatory check, route missing scanner evidence to review and preserve the initial failure when a retry passes. A release dashboard should show first-pass counts and additional attempts alongside final outcomes. This design prevents an unavailable scanner from being silently counted as approval. These are proposed controls. The archived logs cannot demonstrate their effectiveness.
+For a continuous integration pipeline, require an independent assertion to accept the witness and reject its variant. In Terraform, perturb the bucket argument while leaving the expected name in a comment. In a multistage Dockerfile, change the final base image while retaining the expected image in an earlier stage. Mark unresolved expressions or missing tools as unavailable. Record the first and final decisions separately. A pipeline should block a mandatory failure and send unresolved requirements to review.
+
+\textit{Workshop question.} Should benchmark releases include one failing variant for each mandatory task property, together with evidence that the published evaluator rejects it? Such evidence would let a reader distinguish a weak cutoff from a missing test before comparing models.
+
+\subsection{Which conclusions transfer?}
+The score distribution and the number of reversals describe one archive. The following diagnostic applies to other benchmark designs. First, hold outputs fixed and count the scores between two cutoffs among otherwise eligible cases. Second, compute the change attributable to including later attempts. Third, inspect whether the observed fields distinguish a required property from its violation. The first step requires per-case scores, the second requires linked attempts, and the third requires an independent oracle or programs suitable for inspection.
+
+These steps separate two remedies that can otherwise look interchangeable. A stricter threshold can reject more low-scoring programs. It cannot distinguish a correct program from a faulty one with the same recorded features. Conversely, adding an assertion about a resource name can resolve that particular ambiguity without changing the score cutoff. The choice depends on the failure a test is meant to catch.
 
 \section{Threats to Validity}
 \subsection{Construct validity}
 The recorded decision combines three fields, two of which can be identical by construction. For Terraform and Dockerfiles in the 4o runner, requiring both syntax and schema therefore adds no independent validation. The score also combines checks with different possible denominators. The quarter-grid diagnostic reveals a distributional difference but cannot assign a specific tool to an individual record. The analysis concerns the measurement procedure.
 
 \subsection{Internal validity}
-We inspected source snapshots associated with the released data. A later change to a runner, local edits or differences in tool availability could account for divergence between the source and logs. We cannot verify which conditions were actually delivered. The historical programs, scanner reports, execution environments and provider request identifiers are unavailable for independent replay. The audit checks internal agreement among saved fields. It cannot authenticate their origin.
+As a self-audit, this study is vulnerable to selective emphasis on favorable comparisons. We retain all four originally reported models, show all five cutoffs and report each single-model omission. We inspected source snapshots associated with the released data. A later change to a runner, local edits or differences in tool availability could account for divergence between the source and logs. We cannot verify which conditions were actually delivered. The historical programs, scanner reports, execution environments and provider request identifiers are unavailable for independent replay. The audit checks internal agreement among saved fields. It cannot authenticate their origin.
 
 \subsection{Missing data and sensitivity}
 Retaining the last scored observation for the interrupted Haiku pair yields 147 and 149 final passes out of 150. Excluding the pair gives 147 and 149 out of 149. The advantage in counts is unchanged, but a perfect C fraction depends on the exclusion. A successful retry might have changed the outcome. We do not impute one. Maintaining a separate interrupted status prevents a service error from being silently interpreted as a property of generated code.
@@ -303,13 +315,15 @@ Retaining the last scored observation for the interrupted Haiku pair yields 147 
 The archive contains one trajectory per task, model and condition. Reusing a task across models creates dependence, and related prompts may cluster within languages. The eight exact comparisons are exploratory. None crosses 0.05 even before any adjustment. This does not bound the effect to a practically negligible range. The threshold grid was examined retrospectively, and the language-specific concentration is a finding for this archive. Generalizing it to newer models, different tools or unseen tasks requires independent evidence.
 
 \section{Reproducibility and Reporting}
-The offline package contains task metadata, archived logs, summary and standard-library checks for the numerical tables and figures. It preserves the interruption status with the organization identifier removed. A future release should link the transmitted prompt, response, tool versions, applicable rules and task assertions by attempt ID. Saving those records would permit rescoring fixed outputs under different tools. An equal-budget resampling control would separately address the contribution of feedback.
+The supplement pairs archived logs with task metadata, source excerpts and a standard-library verifier for Tables II--IV and all three figures. Table I is a source inspection. We removed an organization identifier from the interruption message. A future release should preserve transmitted prompts, outputs, applicable checks, tool versions and task assertions by attempt ID. These would allow independent rescoring and investigation of disagreements.
+
+The verifier distinguishes a consistency check from an independent assessment. It compares the archived decisions with the recorded flags and scores and verifies the displayed counts. It would detect a changed table entry even if the underlying log stayed fixed. It would not detect a coherent but erroneous score assigned by a historical scanner. The latter question requires the missing program and rule trace.
 
 \section{Conclusion}
-A reader can recover all recorded IaCBench decisions while still lacking evidence that the generated programs satisfy their requests. Raising the score threshold by a quarter changes 131 first-attempt decisions, concentrated in different languages across the two model families. Counting retries changes the direction of the aggregate difference between labels. A maximum recorded score coexists with 22 structural failures on Claude Terraform requests. For this archive, the most informative report gives the decision rule, paired task switches, retry exposure and missing evidence alongside the aggregate pass count.
+The 150 Sonnet passes establish acceptance by a recorded rule. They leave deployment behavior unresolved. The threshold analysis localizes changes to particular languages, and the retry reversal survives every single-model omission. Reporting both stages and demonstrating that the oracle rejects task-specific faults would make future comparisons more informative.
 
-\section*{Disclosure}
-OpenAI ChatGPT assisted with manuscript drafting, source inspection, arithmetic checks and preparation of the companion software. The empirical material consists of existing IaCBench logs. No new model responses were collected for this analysis.
+\section*{Acknowledgment}
+OpenAI ChatGPT generated and revised text throughout the abstract and Sections I--VIII, assisted with source inspection, and generated the analysis code and LaTeX tables and figures from archived records. No new benchmark responses were generated for this study.
 
 \begin{thebibliography}{18}
 \bibitem{prior} T. Tiwari and R. Gupta, IaCBench: How reliably do large language models generate secure infrastructure-as-code? A multi-language benchmark and empirical study of frontier models, SSRN, 2026, doi: 10.2139/ssrn.6829506.

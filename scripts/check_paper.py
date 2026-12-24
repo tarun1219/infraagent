@@ -66,6 +66,14 @@ def verify(source, summary):
     models = list(summary["models"].values())
     names = ["4o", "Mini", "Haiku", "Sonnet"]
     require(len(models) == len(names), "model count")
+    omissions = []
+    for omitted in range(len(models)):
+        delta = [sum(m["context_label"][key] - m["baseline"][key]
+                     for i, m in enumerate(models) if i != omitted)
+                 for key in ("first", "final")]
+        omissions.append(f"({delta[0]:+d},{delta[1]:+d})")
+    require("first and final differences $C-B$ are $" + "$, $".join(omissions[:3])
+            + "$ and $" + omissions[3] + "$" in source, "single-model omissions")
     bars = re.findall(r"\\lossbar\{\d+\}\{([^}]+)\}\{(\d+)\}", source)
     require(len(bars) == 8, "Figure 1 dimensions")
     for i, m in enumerate(models):
@@ -99,4 +107,4 @@ def verify(source, summary):
 if __name__ == "__main__":
     verify((ROOT/"paper/audit.tex").read_text(),
            json.loads((ROOT/"evidence/summary.json").read_text()))
-    print("Numerical tables, Mini exclusion and three figures agree with the archived summary.")
+    print("Numerical tables, all four omissions and three figures agree with the archived summary.")

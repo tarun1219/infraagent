@@ -1,3 +1,4 @@
+# Historical library configuration. The audit and the new collection CLI ignore this file.
 # InfraAgent Configuration
 # All values here are overridable via environment variables (see .env.example)
 # or CLI flags (see scripts/run_experiments.py --help).

@@ -1,105 +1,116 @@
-#!/usr/bin/env python3
-"""
-Main evaluation script. Reproduces all paper results.
-
-Usage:
-  python scripts/run_experiments.py --condition sc+rag+3r --model deepseek --runs 5
-  python scripts/run_experiments.py --condition all --model all --runs 1  # quick test
-
-Output: results/raw/{model}_{condition}_run{N}.jsonl
-"""
-from __future__ import annotations
+"""Generate immutable, resumable paired runs. Never execute model outputs."""
 import argparse
 import json
-import logging
+import os
 import random
+import re
+import urllib.request
 from pathlib import Path
 
-import numpy as np
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-logger = logging.getLogger(__name__)
-
-MODELS = {
-    "deepseek":  "deepseek-coder-v2:16b-lite-instruct-q4_K_M",
-    "codellama": "codellama:13b-instruct-q4_K_M",
-    "mistral":   "mistral:7b-instruct-q4_K_M",
-    "phi3":      "phi3:3.8b-instruct-q4_K_M",
-    "llama":     "llama3.1:70b-instruct-q4_K_M",
-    "qwen":      "qwen2.5-coder:32b-instruct-q4_K_M",
-    "gpt4o":     "gpt-4o",
-    "claude":    "claude-3-5-sonnet-20241022",
-}
-
-CONDITIONS = {
-    "one-shot":     {"rag": False, "rounds": 0},
-    "one-shot+rag": {"rag": True,  "rounds": 0},
-    "sc+3r":        {"rag": False, "rounds": 3},
-    "sc+rag+3r":    {"rag": True,  "rounds": 3},
-    "sc+rag+5r":    {"rag": True,  "rounds": 5},
-}
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT = "mistral:7b-instruct-q4_K_M"
+SYSTEM = ("Produce secure infrastructure code satisfying the request. "
+          "Return only raw code without fences or commentary.")
 
 
-def set_seed(seed: int) -> None:
-    random.seed(seed)
-    np.random.seed(seed)
+def tasks():
+    groups = {}
+    for path in sorted((ROOT / "iachench/tasks").glob("*_tasks.json")):
+        for t in json.loads(path.read_text()):
+            groups.setdefault((t["language"], t["difficulty"]), []).append(t)
+    if len(groups) != 15 or any(len(v) != 10 for v in groups.values()):
+        raise ValueError("Expected 15 strata of ten tasks")
+    for cell in groups.values():
+        random.Random(42).shuffle(cell)
+    return [t for batch in zip(*groups.values()) for t in batch]
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Run InfraAgent experiments")
-    parser.add_argument(
-        "--condition",
-        choices=list(CONDITIONS) + ["all"],
-        default="sc+rag+3r",
-        help="Pipeline condition to evaluate",
-    )
-    parser.add_argument(
-        "--model",
-        choices=list(MODELS) + ["all"],
-        default="deepseek",
-        help="Model to evaluate",
-    )
-    parser.add_argument("--runs",      type=int, default=5,   help="Independent runs (seeds 42+)")
-    parser.add_argument("--num_tasks", type=int, default=300, help="Tasks to evaluate (max 300)")
-    parser.add_argument("--output",    type=Path, default=None)
+def retrieve(task):
+    def tokens(s):
+        return set(re.findall(r"[a-z0-9]+", s.lower())) - set("a an for to the with in and of".split())
+    query = tokens(task["prompt"])
+    docs = []
+    for p in sorted((ROOT / "rag_corpus" / task["language"]).glob("*.md")):
+        snippet = p.read_text()[:1500]
+        words = tokens(snippet)
+        docs.append((len(query & words) / len(query | words), p.name, snippet))
+    score, name, snippet = max(docs)
+    return {"file": name, "score": score, "text": snippet}
+
+
+def request(url, data=None, headers=None):
+    req = urllib.request.Request(url, data=json.dumps(data).encode() if data else None,
+                                 headers={"Content-Type": "application/json", **(headers or {})})
+    with urllib.request.urlopen(req, timeout=300) as response:
+        return json.load(response)
+
+
+def generate(provider, model, prompt, seed):
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
+    if provider == "ollama":
+        result = request("http://127.0.0.1:11434/api/chat", dict(
+            model=model, messages=messages, stream=False,
+            options=dict(temperature=0.2, seed=seed, num_predict=2048, num_ctx=8192)))
+        return result["message"]["content"], result.get("done_reason"), result["model"]
+    params = dict(model=model, temperature=0.2, max_tokens=2048)
+    if provider == "openai":
+        result = request("https://api.openai.com/v1/chat/completions",
+                         dict(params, messages=messages, seed=seed),
+                         {"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]})
+        choice = result["choices"][0]
+        return choice["message"]["content"], choice["finish_reason"], result["model"]
+    result = request("https://api.anthropic.com/v1/messages",
+                     dict(params, system=SYSTEM, messages=messages[1:]),
+                     {"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"})
+    return result["content"][0]["text"], result["stop_reason"], result["model"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--provider", choices=["ollama", "anthropic", "openai"], default="ollama")
+    parser.add_argument("--model", default=DEFAULT)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--runs", type=int, default=1)
+    parser.add_argument("--num_tasks", type=int, choices=range(15,151,15), default=150)
+    parser.add_argument("--rounds", type=int, choices=[0,1,2], default=0)
     args = parser.parse_args()
-
-    selected_conditions = list(CONDITIONS) if args.condition == "all" else [args.condition]
-    selected_models     = list(MODELS)     if args.model == "all"     else [args.model]
-
-    out_dir = Path("results/raw")
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    for model_alias in selected_models:
-        model_id = MODELS[model_alias]
-        for condition in selected_conditions:
-            cfg = CONDITIONS[condition]
-            for run in range(args.runs):
-                seed = 42 + run
-                set_seed(seed)
-                logger.info(
-                    f"[{model_alias}] [{condition}] run {run + 1}/{args.runs} seed={seed}"
-                )
-
-                # ── Real evaluation (uncomment when infraagent is configured) ──
-                # from infraagent.agent import InfraAgent
-                # from iachench.benchmark import IaCBenchmark
-                # bench = IaCBenchmark()
-                # tasks = bench.get_tasks(limit=args.num_tasks)
-                # agent = InfraAgent(
-                #     model=model_id,
-                #     use_rag=cfg["rag"],
-                #     max_rounds=cfg["rounds"],
-                # )
-                # run_results = agent.evaluate_batch(tasks)
-                # ──────────────────────────────────────────────────────────────
-
-                out_file = out_dir / f"{model_alias}_{condition.replace('+', '_')}_run{run}.jsonl"
-                logger.info(f"  → {out_file}")
-                # with jsonlines.open(out_file, "w") as f:
-                #     f.write_all(run_results)
-
-    logger.info("Done.")
+    if args.runs < 1:
+        parser.error("runs must be positive")
+    digest = None
+    if args.provider == "ollama":
+        models = request("http://127.0.0.1:11434/api/tags")["models"]
+        digest = next(m["digest"] for m in models if m["name"] == args.model)
+    args.out.mkdir(parents=True, exist_ok=True)
+    for run in range(args.runs):
+        for i, task in enumerate(tasks()[:args.num_tasks]):
+            for rag in ([False, True] if (run+i)%2 == 0 else [True, False]):
+                doc = retrieve(task) if rag else None
+                prompt = ("Reference material:\n" + doc["text"] + "\n\n" if doc else "") + task["prompt"]
+                for attempt in range(args.rounds+1):
+                    path = args.out / f"{task['task_id']}-{run}-{int(rag)}-{attempt}.json"
+                    meta = dict(provider=args.provider, model=args.model, digest=digest, task=task,
+                                run=run, rag=rag, retrieval=doc, attempt=attempt, system=SYSTEM,
+                                prompt=prompt, seed=None if args.provider=="anthropic" else 42+run,
+                                temperature=0.2, max_tokens=2048)
+                    if path.exists():
+                        row = json.loads(path.read_text())
+                        if row["meta"] != meta:
+                            raise ValueError(f"Run mismatch at {path}")
+                    else:
+                        raw, stop, resolved = generate(args.provider, args.model, prompt, 42+run)
+                        if not isinstance(raw, str):
+                            raise ValueError("Missing text response")
+                        row = dict(meta=meta, raw=raw, stop=stop, resolved=resolved)
+                        with path.open("x") as f:
+                            json.dump(row, f, indent=2)
+                        print(path, stop, flush=True)
+                    if attempt == args.rounds:
+                        break
+                    from score import evaluate
+                    errors = evaluate(task, row["raw"])["errors"]
+                    if not errors:
+                        break
+                    prompt += "\nPrevious output:\n" + row["raw"] + "\nCorrect these issues: " + str(errors)
 
 
 if __name__ == "__main__":

@@ -1,24 +1,7 @@
 cff-version: 1.2.0
-title: "InfraAgent: Prevention Over Repair in LLM-Generated Infrastructure-as-Code"
+title: "IaCBench and InfraAgent paired audit"
+message: "Please cite the software revision and the source logs used in your analysis."
 authors:
-  - name: "Anonymous"
-message: "If you use this software or benchmark, please cite it as below."
-preferred-citation:
-  type: unpublished
-  authors:
-    - name: "Anonymous"
-  title: "Prevention Over Repair: Quantifying the RAG-vs-Self-Correction Asymmetry in LLM-Generated Infrastructure-as-Code"
-  year: 2026
+  - name: "InfraAgent contributors"
 repository-code: "https://github.com/tarun1219/infraagent"
 license: Apache-2.0
-keywords:
-  - infrastructure-as-code
-  - llm
-  - code-generation
-  - retrieval-augmented-generation
-  - self-correction
-  - kubernetes
-  - terraform
-  - dockerfile
-  - benchmark
-  - empirical-study

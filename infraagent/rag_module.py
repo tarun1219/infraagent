@@ -73,7 +73,7 @@ class RAGModule:
         if not use_stub and _CHROMA_AVAILABLE and _ST_AVAILABLE:
             self._init_chroma()
             self._index_corpus()
-        elif not use_stub and not _CHROMA_AVAILABLE:
+        elif not use_stub:
             # Graceful: no ChromaDB → stub mode
             self._stub = True
 

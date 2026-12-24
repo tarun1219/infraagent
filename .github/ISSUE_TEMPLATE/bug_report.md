@@ -14,7 +14,7 @@ A clear description of what the bug is.
 
 ```bash
 # Minimal command to reproduce
-python scripts/run_experiments.py --condition sc+rag+3r --model deepseek --runs 1
+make reproduce
 ```
 
 ## Expected Behavior

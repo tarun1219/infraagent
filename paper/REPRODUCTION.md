@@ -1,111 +1,29 @@
-# Paper Reproduction Guide
+# Offline audit and provenance
 
-This document explains how to reproduce all results, figures, and tables from the paper:
+Run from the repository root.
 
-> **Prevention Over Repair: Quantifying the RAG-vs-Self-Correction Asymmetry in LLM-Generated Infrastructure-as-Code**
+    python3 scripts/audit.py
+    sh scripts/reproduce_paper.sh
+    tectonic paper/audit.tex --outdir paper
 
-## Quick Reproduction (Figures Only)
+Only the last command requires a TeX distribution. No API token, external scanner, model or third-party Python package is required for the first two commands. The shell command fails on changed hashes or results. Both tables in the manuscript use the models in evidence/summary.json in file order. Table I uses threshold_counts. Table II uses first and final, with losses and gains counted by matched task ID. Exact p values are rounded to three decimals.
 
-Reproduces all 14 paper figures from pre-computed results. No model inference required.
+## Source ledger
 
-```bash
-git clone https://github.com/tarun1219/infraagent
-cd infraagent
-pip install -r requirements.txt
-bash scripts/reproduce_paper.sh
-```
+* [Main revision](https://github.com/tarun1219/infraagent/tree/64cf60141eb2bbdf713402d0969b67481b479909) supplies iachench/tasks/*_tasks.json and analysis/results/llm_eval_results.json, now evidence/archive/gpt4o.json.
+* [Additional revision](https://github.com/tarun1219/infraagent/tree/56925331affc61449715448dfb0f4e770eaa80f1/analysis/results) supplies mini_eval_results.json and anthropic_eval_results.json, now mini.json and anthropic.json. The HTTP 429 error body contained an organization identifier. Only its status was retained and JSON indentation normalized. Scores are unchanged.
+* [Mini runner](https://github.com/tarun1219/infraagent/blob/56925331affc61449715448dfb0f4e770eaa80f1/analysis/run_mini_evaluation.py#L213-L224) constructs a local augmented prompt but calls evaluate_task with the original task. Its records cannot establish an effect of context. The exact Claude evaluator was unavailable. No record preserves sufficient evidence for independent validation of generated infrastructure.
+* The four models are those listed in the main README at the audited revision. The Groq logs and older aggregates are outside this population. No simulation is an input. The paired analysis omits Haiku k8s-050 in both arms due to the C retry error. The pre-exclusion counts can be read from the two lists of final_functional flags.
+* Threshold sensitivity holds first responses fixed. The archived score may mix scanners with heuristics. mean_score is a mean over records, not a fraction of secure deployments. Retry outcomes do not estimate the effect of feedback without a resampling control.
 
-Figures will be written to `results/figures/fig{01..14}.{pdf,png}`.
+## Scope and release checks
 
-## Full Reproduction (Live Model Inference)
+The CLI in scripts/score.py accepts a directory of future response JSONs. It performs partial checks of resource types, API versions, literals and selected field values. It never executes generated code. Runtime validation, human adjudication and complete task-specific assertions remain open. Static checks may be sensitive to formatting. The optional future runner uses one language-filtered document ranked by token-set Jaccard similarity. The runner and updated validator scoring were not used to rewrite historical measurements.
 
-Requires Ollama with all 6 local models downloaded (~120GB total disk space).
+Before submission, confirm authorship, prior submission status, rights to redistribute the archive, venue requirements and any required disclosure of AI assistance. The public repository identifies the project. Prepare a blinded artifact if required.
 
-### 1. Install Ollama and pull models
+## Figures and derived counts
 
-```bash
-# Install Ollama: https://ollama.ai/download
-ollama pull deepseek-coder-v2:16b-lite-instruct-q4_K_M   # ~9.1GB
-ollama pull codellama:13b-instruct-q4_K_M                 # ~7.4GB
-ollama pull mistral:7b-instruct-q4_K_M                    # ~4.1GB
-ollama pull phi3:3.8b-instruct-q4_K_M                     # ~2.3GB
-ollama pull llama3.1:70b-instruct-q4_K_M                  # ~40GB
-ollama pull qwen2.5-coder:32b-instruct-q4_K_M             # ~18GB
-```
+The paper uses only evidence/summary.json and source inspection. Figure 1 sums threshold_losses across the three languages within each model and arm. Figure 2 uses the four model-level first and final counts, summed by arm. The difference C minus B changes from 536 − 545 to 576 − 570. The middle bar is the difference between these two values. The 22 structural failures among perfect Claude Terraform scores are 200 minus the four Terraform first-pass counts (44, 42, 46, 46). These summaries count repeated tasks across models and arms. They are descriptive totals.
 
-### 2. (Optional) Set up Kubernetes validation
-
-```bash
-bash scripts/setup_kind_cluster.sh
-```
-
-### 3. (Optional) Set up Terraform LocalStack validation
-
-```bash
-bash scripts/setup_localstack.sh
-```
-
-### 4. Run experiments
-
-```bash
-# Primary model, primary condition, 5 runs (Table 3, main results)
-python scripts/run_experiments.py --model deepseek --condition sc+rag+3r --runs 5
-
-# All conditions, all models (full paper results — ~48 hours on 8x A100)
-python scripts/run_experiments.py --condition all --model all --runs 5
-```
-
-### 5. Generate figures and statistics
-
-```bash
-bash scripts/reproduce_paper.sh --live
-```
-
-## Compile the Paper
-
-```bash
-cd paper
-pdflatex main.tex
-bibtex main
-pdflatex main.tex
-pdflatex main.tex
-```
-
-## Mapping: Paper Elements → Code
-
-| Paper Element | Source |
-|--------------|--------|
-| Table 1 (task distribution) | `iachench/benchmark.py:get_task_distribution()` |
-| Table 2 (validation layers) | `iachench/validators/` |
-| Table 3 (main results) | `results/experiment_results.json["main_results"]` |
-| Table 4 (SC by error class) | `results/experiment_results.json["correction_success_rate"]` |
-| Figure 1 (overall accuracy) | `scripts/generate_figures.py:fig_overall_accuracy()` |
-| Figure 2 (SC rounds) | `scripts/generate_figures.py:fig_round_improvement()` |
-| Figure 3 (security delta) | `scripts/generate_figures.py:fig_security_delta()` |
-| Figure 4 (by difficulty) | `scripts/generate_figures.py:fig_by_difficulty()` |
-| Figure 11 (CI bars) | `scripts/generate_figures.py:fig_confidence_intervals()` |
-| Figure 12 (LocalStack) | `scripts/generate_figures.py:fig_terraform_deploy()` |
-| Figure 13 (layer ablation) | `scripts/generate_figures.py:fig_layer_ablation()` |
-| Figure 14 (RAG quality) | `scripts/generate_figures.py:fig_rag_quality()` |
-
-## Compute Environment
-
-All local model experiments were run on:
-- GPU: NVIDIA A100 80GB
-- RAM: 256GB
-- Storage: 2TB NVMe
-- CUDA: 12.2, Driver: 535.86.10
-- Ollama: 0.1.27
-
-GPT-4o and Claude 3.5 Sonnet used official APIs with temperature=0.
-
-## Known Limitations
-
-- Live inference requires ~48 GPU-hours for all 40 (model × condition) combinations × 5 runs.
-- kubectl dry-run requires a running Kubernetes cluster (kind setup script provided).
-- LocalStack deployment validation requires Docker and ~4GB RAM for LocalStack container.
-- Results may vary slightly due to model quantization differences across hardware.
-
-## Questions
-
-Open an issue at https://github.com/tarun1219/infraagent/issues if you encounter problems reproducing results.
+The PDF uses the generic IEEEtran conference layout and anonymous authorship. The two-page preliminary version is superseded. No specific venue, author list or acceptance status is implied.

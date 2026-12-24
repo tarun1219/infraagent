@@ -1,0 +1,430 @@
+{
+  "sha256": {
+    "anthropic.json": "cff505c3118041f1b5d08877ee3db0e1f46ad93136e8fc9e6b3d95eb8562e758",
+    "gpt4o.json": "a3069b914b93c8e0ada32c4c8b3d9c67f7eff5292eaae9661edfd17b7a647ad9",
+    "mini.json": "cd6746c2a5d0d85133dc4478efcfdb840fb9f9e8b384220d7b7b632ba0d6d6e2"
+  },
+  "first_thresholds": [
+    0,
+    0.5,
+    0.75,
+    0.9,
+    1
+  ],
+  "models": {
+    "gpt-4o": {
+      "n": 150,
+      "excluded": [],
+      "baseline": {
+        "first": 145,
+        "final": 146,
+        "attempts": 159,
+        "off_quarter_grid": 82,
+        "terraform_unique_scores": [
+          0.0,
+          0.3333,
+          0.5,
+          0.5172,
+          0.5385,
+          0.5417,
+          0.5455,
+          0.56,
+          0.5714,
+          0.5833,
+          0.5846,
+          0.587,
+          0.5909,
+          0.6,
+          0.6071,
+          0.6111,
+          0.625,
+          0.6304,
+          0.6364,
+          0.6415,
+          0.6522,
+          0.6552,
+          0.6667,
+          0.6857,
+          0.6875,
+          0.7037,
+          0.7143,
+          0.7292,
+          0.75,
+          0.76,
+          0.7692,
+          0.7778,
+          0.8,
+          0.8333,
+          0.8462,
+          0.8776,
+          0.9231,
+          1.0
+        ],
+        "threshold_losses": {
+          "kubernetes": 0,
+          "terraform": 36,
+          "dockerfile": 0
+        },
+        "mean_score": 0.840627,
+        "threshold_counts": [
+          149,
+          145,
+          109,
+          74,
+          58
+        ],
+        "first_by_language": {
+          "kubernetes": 48,
+          "terraform": 47,
+          "dockerfile": 50
+        }
+      },
+      "context_label": {
+        "first": 140,
+        "final": 146,
+        "attempts": 165,
+        "off_quarter_grid": 96,
+        "terraform_unique_scores": [
+          0.0,
+          0.25,
+          0.3333,
+          0.4483,
+          0.4783,
+          0.5,
+          0.5217,
+          0.5238,
+          0.5417,
+          0.5588,
+          0.5714,
+          0.5833,
+          0.5909,
+          0.5926,
+          0.6,
+          0.6087,
+          0.6098,
+          0.619,
+          0.6216,
+          0.625,
+          0.6471,
+          0.6522,
+          0.6667,
+          0.6757,
+          0.68,
+          0.7143,
+          0.7179,
+          0.7188,
+          0.7297,
+          0.7391,
+          0.75,
+          0.76,
+          0.7692,
+          0.7714,
+          0.8065,
+          0.8372,
+          0.8462,
+          0.8667,
+          0.875,
+          1.0
+        ],
+        "threshold_losses": {
+          "kubernetes": 0,
+          "terraform": 33,
+          "dockerfile": 0
+        },
+        "mean_score": 0.848698,
+        "threshold_counts": [
+          148,
+          140,
+          107,
+          82,
+          45
+        ],
+        "first_by_language": {
+          "kubernetes": 47,
+          "terraform": 43,
+          "dockerfile": 50
+        }
+      },
+      "first": {
+        "loss": 6,
+        "gain": 1,
+        "exact_p": 0.125
+      },
+      "final": {
+        "loss": 2,
+        "gain": 2,
+        "exact_p": 1.0
+      }
+    },
+    "gpt-4o-mini": {
+      "n": 150,
+      "excluded": [],
+      "baseline": {
+        "first": 116,
+        "final": 129,
+        "attempts": 206,
+        "off_quarter_grid": 87,
+        "terraform_unique_scores": [
+          0.0,
+          0.2308,
+          0.25,
+          0.3333,
+          0.4286,
+          0.4483,
+          0.4545,
+          0.4667,
+          0.4839,
+          0.5,
+          0.5333,
+          0.5385,
+          0.5532,
+          0.5714,
+          0.5833,
+          0.6,
+          0.6087,
+          0.6129,
+          0.65,
+          0.6522,
+          0.6667,
+          0.6765,
+          0.6818,
+          0.6842,
+          0.7027,
+          0.7143,
+          0.7297,
+          0.7692,
+          0.7742,
+          0.8,
+          0.8462,
+          0.8571,
+          1.0
+        ],
+        "threshold_losses": {
+          "kubernetes": 0,
+          "terraform": 26,
+          "dockerfile": 0
+        },
+        "mean_score": 0.840158,
+        "threshold_counts": [
+          128,
+          116,
+          90,
+          65,
+          51
+        ],
+        "first_by_language": {
+          "kubernetes": 28,
+          "terraform": 38,
+          "dockerfile": 50
+        }
+      },
+      "context_label": {
+        "first": 118,
+        "final": 131,
+        "attempts": 204,
+        "off_quarter_grid": 82,
+        "terraform_unique_scores": [
+          0.0,
+          0.2308,
+          0.25,
+          0.3333,
+          0.4286,
+          0.4545,
+          0.4839,
+          0.5,
+          0.5106,
+          0.5333,
+          0.5385,
+          0.5417,
+          0.5714,
+          0.575,
+          0.5833,
+          0.5862,
+          0.6087,
+          0.6129,
+          0.6471,
+          0.6486,
+          0.6522,
+          0.6667,
+          0.6818,
+          0.6842,
+          0.7105,
+          0.7333,
+          0.7391,
+          0.7586,
+          0.7692,
+          0.7742,
+          0.8214,
+          0.8462,
+          1.0
+        ],
+        "threshold_losses": {
+          "kubernetes": 0,
+          "terraform": 28,
+          "dockerfile": 0
+        },
+        "mean_score": 0.845964,
+        "threshold_counts": [
+          128,
+          118,
+          90,
+          69,
+          54
+        ],
+        "first_by_language": {
+          "kubernetes": 28,
+          "terraform": 40,
+          "dockerfile": 50
+        }
+      },
+      "first": {
+        "loss": 6,
+        "gain": 8,
+        "exact_p": 0.79052734375
+      },
+      "final": {
+        "loss": 2,
+        "gain": 4,
+        "exact_p": 0.6875
+      }
+    },
+    "claude-haiku-4-5-20251001": {
+      "n": 149,
+      "excluded": [
+        "k8s-050"
+      ],
+      "baseline": {
+        "first": 139,
+        "final": 147,
+        "attempts": 163,
+        "off_quarter_grid": 0,
+        "terraform_unique_scores": [
+          1.0
+        ],
+        "threshold_losses": {
+          "kubernetes": 0,
+          "terraform": 0,
+          "dockerfile": 4
+        },
+        "mean_score": 0.942953,
+        "threshold_counts": [
+          139,
+          139,
+          135,
+          109,
+          109
+        ],
+        "first_by_language": {
+          "kubernetes": 45,
+          "terraform": 44,
+          "dockerfile": 50
+        }
+      },
+      "context_label": {
+        "first": 133,
+        "final": 149,
+        "attempts": 168,
+        "off_quarter_grid": 0,
+        "terraform_unique_scores": [
+          1.0
+        ],
+        "threshold_losses": {
+          "kubernetes": 0,
+          "terraform": 0,
+          "dockerfile": 1
+        },
+        "mean_score": 0.961409,
+        "threshold_counts": [
+          133,
+          133,
+          132,
+          111,
+          111
+        ],
+        "first_by_language": {
+          "kubernetes": 41,
+          "terraform": 42,
+          "dockerfile": 50
+        }
+      },
+      "first": {
+        "loss": 11,
+        "gain": 5,
+        "exact_p": 0.210113525390625
+      },
+      "final": {
+        "loss": 0,
+        "gain": 2,
+        "exact_p": 0.5
+      }
+    },
+    "claude-sonnet-4-5-20250929": {
+      "n": 150,
+      "excluded": [],
+      "baseline": {
+        "first": 145,
+        "final": 148,
+        "attempts": 157,
+        "off_quarter_grid": 0,
+        "terraform_unique_scores": [
+          1.0
+        ],
+        "threshold_losses": {
+          "kubernetes": 0,
+          "terraform": 0,
+          "dockerfile": 2
+        },
+        "mean_score": 0.965,
+        "threshold_counts": [
+          146,
+          145,
+          143,
+          129,
+          129
+        ],
+        "first_by_language": {
+          "kubernetes": 50,
+          "terraform": 46,
+          "dockerfile": 49
+        }
+      },
+      "context_label": {
+        "first": 145,
+        "final": 150,
+        "attempts": 155,
+        "off_quarter_grid": 0,
+        "terraform_unique_scores": [
+          1.0
+        ],
+        "threshold_losses": {
+          "kubernetes": 0,
+          "terraform": 0,
+          "dockerfile": 1
+        },
+        "mean_score": 0.965,
+        "threshold_counts": [
+          145,
+          145,
+          144,
+          125,
+          125
+        ],
+        "first_by_language": {
+          "kubernetes": 49,
+          "terraform": 46,
+          "dockerfile": 50
+        }
+      },
+      "first": {
+        "loss": 4,
+        "gain": 4,
+        "exact_p": 1.0
+      },
+      "final": {
+        "loss": 0,
+        "gain": 2,
+        "exact_p": 0.5
+      }
+    }
+  }
+}

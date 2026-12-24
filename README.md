@@ -2,6 +2,10 @@
 
 [AIST 2027 full-paper manuscript (PDF)](paper/audit.pdf) · [LaTeX source](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
 
+**Tarun Tiwari and Amol Kandurwar**
+
+Palo Alto Networks, Santa Clara, CA, USA
+
 This six-page retrospective self-audit examines a 150-task snapshot of IaCBench. It contains 50 Kubernetes, 50 Terraform and 50 Dockerfile prompts, each divided evenly across five difficulty levels. The separate Python benchmark in iachench/benchmark.py is an expanded historical dataset.
 
 ## Reproduce the audit without inference

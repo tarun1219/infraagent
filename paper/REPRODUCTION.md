@@ -20,7 +20,7 @@ Only the last command requires a TeX distribution. No API token, external scanne
 
 The CLI in scripts/score.py accepts a directory of future response JSONs. It performs partial checks of resource types, API versions, literals and selected field values. It never executes generated code. Runtime validation, human adjudication and complete task-specific assertions remain open. Static checks may be sensitive to formatting. The optional future runner uses one language-filtered document ranked by token-set Jaccard similarity. The runner and updated validator scoring were not used to rewrite historical measurements.
 
-Before submission, confirm authorship, prior submission status, rights to redistribute the archive, venue requirements and any required disclosure of AI assistance. The public repository identifies the project. The AIST 2027 call specifies single-blind review.
+The audit authors are Tarun Tiwari and Amol Kandurwar. The earlier benchmark preprint is by Tarun Tiwari and Radhika Gupta. Before submission, verify author approval, archive reuse rights and the venue’s current instructions. The public repository identifies the project. The AIST 2027 call specifies single-blind review.
 
 ## Figures and derived counts
 

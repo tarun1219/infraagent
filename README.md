@@ -1,6 +1,6 @@
 # IaCBench and InfraAgent
 
-[IEEE-format working paper](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
+[Full IEEE-format paper (PDF)](paper/audit.pdf) · [LaTeX source](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
 
 This branch audits a 150-task snapshot of IaCBench. It contains 50 Kubernetes, 50 Terraform and 50 Dockerfile prompts, each divided evenly across five difficulty levels. The separate Python benchmark in iachench/benchmark.py is an expanded historical dataset.
 

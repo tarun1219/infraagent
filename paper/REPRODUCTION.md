@@ -4,7 +4,7 @@ Run from the repository root.
 
     python3 scripts/audit.py
     sh scripts/reproduce_paper.sh
-    tectonic paper/audit.tex
+    tectonic paper/audit.tex --outdir paper
 
 Only the last command requires a TeX distribution. No API token, external scanner, model or third-party Python package is required for the first two commands. The shell command fails on changed hashes or results. Both tables in the manuscript use the models in evidence/summary.json in file order. Table I uses threshold_counts. Table II uses first and final, with losses and gains counted by matched task ID. Exact p values are rounded to three decimals.
 
@@ -21,3 +21,9 @@ Only the last command requires a TeX distribution. No API token, external scanne
 The CLI in scripts/score.py accepts a directory of future response JSONs. It performs partial checks of resource types, API versions, literals and selected field values. It never executes generated code. Runtime validation, human adjudication and complete task-specific assertions remain open. Static checks may be sensitive to formatting. The optional future runner uses one language-filtered document ranked by token-set Jaccard similarity. The runner and updated validator scoring were not used to rewrite historical measurements.
 
 Before submission, confirm authorship, prior submission status, rights to redistribute the archive, venue requirements and any required disclosure of AI assistance. The public repository identifies the project. Prepare a blinded artifact if required.
+
+## Figures and derived counts
+
+The paper uses only evidence/summary.json and source inspection. Figure 1 sums threshold_losses across the three languages within each model and arm. Figure 2 uses the four model-level first and final counts, summed by arm. The difference C minus B changes from 536 − 545 to 576 − 570. The middle bar is the difference between these two values. The 22 structural failures among perfect Claude Terraform scores are 200 minus the four Terraform first-pass counts (44, 42, 46, 46). These summaries count repeated tasks across models and arms. They are descriptive totals.
+
+The PDF uses the generic IEEEtran conference layout and anonymous authorship. The two-page preliminary version is superseded. No specific venue, author list or acceptance status is implied.

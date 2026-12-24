@@ -332,7 +332,7 @@ def _validate_k8s_schema(content: str) -> Tuple[bool, List[ValidationError]]:
             try:
                 data = json.loads(result.stdout)
                 for res in data.get("resources", []):
-                    if res.get("status") == "statusInvalid":
+                    if res.get("status") in ("statusInvalid", "statusError"):
                         errors.append(ValidationError(
                             layer=ValidationLayer.SCHEMA,
                             tool="kubeconform",
@@ -364,6 +364,13 @@ def _validate_k8s_schema(content: str) -> Tuple[bool, List[ValidationError]]:
         if not isinstance(doc, dict):
             continue
         api_version = doc.get("apiVersion", "")
+        if (api_version == "apps/v1" and doc.get("kind") == "Deployment"
+                and not (doc.get("spec") or {}).get("selector")):
+            errors.append(ValidationError(
+                layer=ValidationLayer.SCHEMA, tool="infraagent-schema",
+                rule_id="MISSING_SELECTOR", message="Deployment requires spec.selector",
+                severity=Severity.ERROR,
+            ))
         if api_version in _DEPRECATED_API_VERSIONS:
             errors.append(ValidationError(
                 layer=ValidationLayer.SCHEMA,
@@ -649,7 +656,7 @@ def _run_trivy_config(filepath: str, framework: str = "") -> Tuple[int, int, Lis
         return 0, 0, []
 
     cmd = [
-        trivy_bin, "config",
+        trivy_bin, "config", "--include-non-failures",
         "--format", "json",
         "--exit-code", "0",
         "--quiet",
@@ -670,7 +677,9 @@ def _run_trivy_config(filepath: str, framework: str = "") -> Tuple[int, int, Lis
             for m in misconfigs:
                 severity = m.get("Severity", "UNKNOWN").upper()
                 status = m.get("Status", "FAIL")
-                if status in ("PASS", "EXCEPTION"):
+                if status == "EXCEPTION":
+                    continue
+                if status == "PASS":
                     passed += 1
                     continue
                 failed_count += 1
@@ -689,7 +698,7 @@ def _run_trivy_config(filepath: str, framework: str = "") -> Tuple[int, int, Lis
 
 
 _SECURITY_CHECKS_K8S = [
-    ("SEC_NO_ROOT", "runAsNonRoot", "Container must set runAsNonRoot: true"),
+    ("SEC_NO_ROOT", "runAsNonRoot: true", "Container must set runAsNonRoot: true"),
     ("SEC_PRIV_ESC", "allowPrivilegeEscalation: false", "Must disable privilege escalation"),
     ("SEC_READONLY_FS", "readOnlyRootFilesystem: true", "Root filesystem should be read-only"),
     ("SEC_DROP_CAPS", 'drop: ["ALL"]', "Must drop all Linux capabilities"),
@@ -700,8 +709,8 @@ _SECURITY_CHECKS_K8S = [
 _ROOT_UID_PATTERNS = ["runasuser: 0", "runasuser:0"]
 
 _SECURITY_CHECKS_TF = [
-    ("TF_S3_PUBLIC", "block_public_acls", "S3 bucket must block public ACLs"),
-    ("TF_ENCRYPT", "encrypted", "Storage resources must enable encryption"),
+    ("TF_S3_PUBLIC", r"block_public_acls\s*=\s*true\b", "S3 bucket must block public ACLs"),
+    ("TF_ENCRYPT", r"encrypted\s*=\s*true", "Storage resources must enable encryption"),
     ("TF_IAM_STAR", r'\*"', "IAM policies must not use wildcard '*' in actions/resources"),
 ]
 
@@ -735,7 +744,8 @@ def _validate_k8s_security(content: str) -> Tuple[float, List[ValidationError]]:
             severity=Severity.ERROR,
         ))
 
-    # Attempt checkov + trivy
+    scores = [passed / total]
+    # Each reporting tool gets one vote, independent of rule-set size.
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".yaml", delete=False
     ) as f:
@@ -756,8 +766,8 @@ def _validate_k8s_security(content: str) -> Tuple[float, List[ValidationError]]:
         results = data.get("results", {})
         passed_checks = len(results.get("passed_checks", []))
         failed_checks = results.get("failed_checks", [])
-        total += passed_checks + len(failed_checks)
-        passed += passed_checks
+        if passed_checks or failed_checks:
+            scores.append(passed_checks / (passed_checks + len(failed_checks)))
         for check in failed_checks:
             errors.append(ValidationError(
                 layer=ValidationLayer.SECURITY,
@@ -783,8 +793,8 @@ def _validate_k8s_security(content: str) -> Tuple[float, List[ValidationError]]:
         trivy_fname = tf2.name
     try:
         t_passed, t_failed, t_errors = _run_trivy_config(trivy_fname)
-        total += t_passed + t_failed
-        passed += t_passed
+        if t_passed or t_failed:
+            scores.append(t_passed / (t_passed + t_failed))
         errors.extend(t_errors)
     finally:
         try:
@@ -792,7 +802,7 @@ def _validate_k8s_security(content: str) -> Tuple[float, List[ValidationError]]:
         except OSError as _unlink_err:
             logger.warning("Failed to clean up temp file %s: %s", trivy_fname, _unlink_err)
 
-    score = passed / total if total > 0 else 0.0
+    score = sum(scores) / len(scores)
     return score, errors
 
 
@@ -815,7 +825,9 @@ def _validate_tf_security(content: str) -> Tuple[float, List[ValidationError]]:
             else:
                 passed += 1
         else:
-            if rule_id != "TF_IAM_STAR":
+            if rule_id == "TF_IAM_STAR":
+                passed += 1
+            else:
                 errors.append(ValidationError(
                     layer=ValidationLayer.SECURITY,
                     tool="infraagent-security",
@@ -824,6 +836,7 @@ def _validate_tf_security(content: str) -> Tuple[float, List[ValidationError]]:
                     severity=Severity.WARNING,
                 ))
 
+    scores = [passed / total]
     # Trivy config scan for Terraform
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".tf", delete=False
@@ -832,8 +845,8 @@ def _validate_tf_security(content: str) -> Tuple[float, List[ValidationError]]:
         trivy_fname = tf.name
     try:
         t_passed, t_failed, t_errors = _run_trivy_config(trivy_fname)
-        total += t_passed + t_failed
-        passed += t_passed
+        if t_passed or t_failed:
+            scores.append(t_passed / (t_passed + t_failed))
         errors.extend(t_errors)
     finally:
         try:
@@ -841,7 +854,7 @@ def _validate_tf_security(content: str) -> Tuple[float, List[ValidationError]]:
         except OSError as _unlink_err:
             logger.warning("Failed to clean up temp file %s: %s", trivy_fname, _unlink_err)
 
-    score = passed / total if total > 0 else 0.0
+    score = sum(scores) / len(scores)
     return score, errors
 
 

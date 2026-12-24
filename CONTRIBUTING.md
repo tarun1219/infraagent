@@ -1,41 +1,7 @@
 # Contributing to InfraAgent
 
-## Reporting Issues
+Run `make reproduce` and `make test` before submitting changes. In issue reports include the revision, operating system, Python and tool versions, task ID and redacted traceback. Never attach keys or provider identifiers.
 
-- Use GitHub Issues
-- Include: OS, Python version, model name, task ID, full error message
+Treat iachench/tasks and evidence/archive as a versioned study snapshot. Place new tasks and new runs in a separate dataset with a manifest. Include task ID, language, difficulty, prompt, expected resources, validation rules, common failures and positive and negative fixtures.
 
-## Adding Benchmark Tasks
-
-Tasks live in `iachench/tasks/`. Format specification: [iachench/tasks/README.md](iachench/tasks/README.md).
-
-New tasks require:
-- `prompt`: natural language description
-- `expected_resources`: list of resource types
-- `validation_criteria`: threshold-based pass/fail rules
-- `expected_output`: reference correct configuration
-- `failure_modes`: common mistakes for this task type
-
-All new tasks must pass `make test` before submission.
-
-## Pull Requests
-
-1. Fork the repo
-2. Create a feature branch: `git checkout -b feature/my-change`
-3. Run tests: `make test`
-4. Run lint: `make lint`
-5. Submit PR with a description of the change and motivation
-
-## Code Style
-
-- **Formatting**: Black (`make format`)
-- **Type hints**: required for all public functions
-- **Docstrings**: required for all modules and public classes
-- **Line length**: 100 characters max
-
-## Adding a New Model
-
-1. Add model ID to `MODELS` dict in `scripts/run_experiments.py`
-2. Add display name to `MODEL_LABELS` in `scripts/generate_figures.py`
-3. Add routing in `infraagent/generator.py`
-4. Update `requirements.txt` if new SDK needed
+Add model adapters in scripts/run_experiments.py with mocked request tests. Test both condition prompts and resume behavior. Use the provider's model identifier. Preserve raw attempts, failure status, configuration and provenance. Avoid external requests in tests.

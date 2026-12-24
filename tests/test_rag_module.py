@@ -1,15 +1,15 @@
 """
 Unit tests for the InfraAgent RAG Module.
 
-Tests ChromaDB retrieval quality, sentence-transformer embedding mocking,
+Tests offline retrieval behavior,
 query reformulation from error messages, and corpus coverage.
 """
 from __future__ import annotations
 
 import pytest
 from pathlib import Path
-from unittest.mock import MagicMock, patch, PropertyMock
-from typing import List
+from unittest.mock import MagicMock
+
 
 try:
     from infraagent.rag_module import RAGModule
@@ -25,23 +25,43 @@ CORPUS_DIR = Path(__file__).parent.parent / "rag_corpus"
 # ── Fixtures ─────────────────────────────────────────────────────────────────
 
 @pytest.fixture
-def mock_embedding_model():
-    """384-dim zero-vector embeddings — fast, no sentence-transformers needed."""
-    model = MagicMock()
-    model.get_sentence_embedding_dimension.return_value = 384
-    model.encode.side_effect = lambda texts, **kw: [[0.1] * 384 for _ in texts]
-    return model
+def offline_index(monkeypatch):
+    """Use an in-memory collection with real corpus chunks and no downloads."""
+    stores = {}
+
+    class Collection(dict):
+        def upsert(self, documents, ids, metadatas):
+            self.update(zip(ids, zip(documents, metadatas)))
+
+        def count(self):
+            return len(self)
+
+        def query(self, query_texts, n_results):
+            rows = list(self.values())[:n_results]
+            return {"documents": [[d for d, m in rows]],
+                    "metadatas": [[m for d, m in rows]],
+                    "distances": [[0.0] * len(rows)]}
+
+    def init(rag):
+        rag._client = MagicMock()
+        rag._ef = None
+        rag._client.get_or_create_collection.side_effect = (
+            lambda name, embedding_function: stores.setdefault((rag.chroma_path, name), Collection())
+        )
+
+    monkeypatch.setattr("infraagent.rag_module._CHROMA_AVAILABLE", True)
+    monkeypatch.setattr("infraagent.rag_module._ST_AVAILABLE", True)
+    monkeypatch.setattr(RAGModule, "_init_chroma", init)
 
 
 @pytest.fixture
-def rag_with_mock_embeddings(tmp_path, mock_embedding_model):
-    """RAG module with mock embeddings writing to a temp ChromaDB."""
-    with patch("sentence_transformers.SentenceTransformer", return_value=mock_embedding_model):
-        rag = RAGModule(
-            corpus_dir=str(CORPUS_DIR),
-            chroma_path=str(tmp_path / ".chroma"),
-            top_k=5,
-        )
+def indexed_rag(tmp_path, offline_index):
+    """RAG module using the test index."""
+    rag = RAGModule(
+        corpus_dir=str(CORPUS_DIR),
+        chroma_path=str(tmp_path / ".chroma"),
+        top_k=5,
+    )
     return rag
 
 
@@ -98,25 +118,23 @@ class TestCorpusCoverage:
 # ── Initialization ────────────────────────────────────────────────────────────
 
 class TestRAGModuleInit:
-    def test_init_with_mock_embeddings(self, rag_with_mock_embeddings):
-        assert rag_with_mock_embeddings is not None
+    def test_init_with_index(self, indexed_rag):
+        assert indexed_rag is not None
 
-    def test_top_k_configurable(self, tmp_path, mock_embedding_model):
-        with patch("sentence_transformers.SentenceTransformer", return_value=mock_embedding_model):
-            rag = RAGModule(
-                corpus_dir=str(CORPUS_DIR),
-                chroma_path=str(tmp_path / ".chroma"),
-                top_k=3,
-            )
+    def test_top_k_configurable(self, tmp_path, offline_index):
+        rag = RAGModule(
+            corpus_dir=str(CORPUS_DIR),
+            chroma_path=str(tmp_path / ".chroma"),
+            top_k=3,
+        )
         assert rag.top_k == 3
 
-    def test_corpus_dir_missing_raises(self, tmp_path, mock_embedding_model):
-        with patch("sentence_transformers.SentenceTransformer", return_value=mock_embedding_model):
-            with pytest.raises((FileNotFoundError, ValueError, Exception)):
-                RAGModule(
-                    corpus_dir=str(tmp_path / "nonexistent_corpus"),
-                    chroma_path=str(tmp_path / ".chroma"),
-                )
+    def test_corpus_dir_missing_raises(self, tmp_path, offline_index):
+        with pytest.raises((FileNotFoundError, ValueError, Exception)):
+            RAGModule(
+                corpus_dir=str(tmp_path / "nonexistent_corpus"),
+                chroma_path=str(tmp_path / ".chroma"),
+            )
 
 
 # ── Retrieval Quality ─────────────────────────────────────────────────────────
@@ -124,56 +142,53 @@ class TestRAGModuleInit:
 class TestRetrieval:
     """Test that retrieval returns correct structure and respects top_k."""
 
-    def test_retrieve_returns_list(self, rag_with_mock_embeddings):
-        results = rag_with_mock_embeddings.retrieve(
+    def test_retrieve_returns_list(self, indexed_rag):
+        results = indexed_rag.retrieve(
             query="How do I set runAsNonRoot in Kubernetes?",
             language_filter="kubernetes",
         )
         assert isinstance(results, list)
 
-    def test_retrieve_respects_top_k(self, rag_with_mock_embeddings):
-        results = rag_with_mock_embeddings.retrieve(
+    def test_retrieve_respects_top_k(self, indexed_rag):
+        results = indexed_rag.retrieve(
             query="Kubernetes pod security context",
             language_filter="kubernetes",
         )
-        assert len(results) <= rag_with_mock_embeddings.top_k
+        assert len(results) <= indexed_rag.top_k
 
-    def test_retrieve_returns_strings_or_dicts(self, rag_with_mock_embeddings):
-        results = rag_with_mock_embeddings.retrieve(
+    def test_retrieve_returns_strings_or_dicts(self, indexed_rag):
+        results = indexed_rag.retrieve(
             query="terraform IAM policy wildcard",
             language_filter="terraform",
         )
         for r in results:
             assert isinstance(r, (str, dict)), f"Unexpected result type: {type(r)}"
 
-    def test_build_context_string_returns_str(self, rag_with_mock_embeddings):
-        ctx = rag_with_mock_embeddings.build_context_string(
+    def test_build_context_string_returns_str(self, indexed_rag):
+        ctx = indexed_rag.build_context_string(
             query="kubernetes securityContext runAsNonRoot",
             language_filter="kubernetes",
         )
         assert isinstance(ctx, str)
 
-    def test_build_context_string_non_empty_for_valid_query(self, rag_with_mock_embeddings):
-        ctx = rag_with_mock_embeddings.build_context_string(
+    def test_build_context_string_non_empty_for_valid_query(self, indexed_rag):
+        ctx = indexed_rag.build_context_string(
             query="kubernetes security context drop capabilities",
             language_filter="kubernetes",
         )
-        # May be empty if mock embeddings return identical zero vectors,
-        # but the method itself must not raise.
-        assert isinstance(ctx, str)
+        assert ctx.strip()
 
-    def test_language_filter_applied(self, rag_with_mock_embeddings):
+    def test_language_filter_applied(self, indexed_rag):
         """Terraform queries with kubernetes filter should not return TF docs."""
-        ctx_k8s = rag_with_mock_embeddings.build_context_string(
+        ctx_k8s = indexed_rag.build_context_string(
             query="aws_s3_bucket versioning",
             language_filter="kubernetes",
         )
-        ctx_tf = rag_with_mock_embeddings.build_context_string(
+        ctx_tf = indexed_rag.build_context_string(
             query="aws_s3_bucket versioning",
             language_filter="terraform",
         )
-        # With real embeddings, TF-filtered query should have more relevant content.
-        # With mock embeddings we just check both return strings without error.
+        assert ctx_tf and ctx_k8s and ctx_tf != ctx_k8s
         assert isinstance(ctx_k8s, str)
         assert isinstance(ctx_tf, str)
 
@@ -186,7 +201,7 @@ class TestQueryReformulation:
     The combined query (task + errors) should retrieve more targeted documentation.
     """
 
-    def test_error_query_accepted(self, rag_with_mock_embeddings):
+    def test_error_query_accepted(self, indexed_rag):
         """RAG module must accept error-augmented queries without raising."""
         error_messages = [
             "CKV_K8S_30: Containers should not run as root",
@@ -194,40 +209,40 @@ class TestQueryReformulation:
             "CKV_K8S_36: All capabilities should be dropped",
         ]
         error_query = " ".join(error_messages)
-        ctx = rag_with_mock_embeddings.build_context_string(
+        ctx = indexed_rag.build_context_string(
             query=f"Kubernetes Deployment security {error_query}",
             language_filter="kubernetes",
         )
         assert isinstance(ctx, str)
 
-    def test_deprecation_error_query(self, rag_with_mock_embeddings):
+    def test_deprecation_error_query(self, indexed_rag):
         error_query = "autoscaling/v2beta2 is deprecated, use autoscaling/v2"
-        ctx = rag_with_mock_embeddings.build_context_string(
+        ctx = indexed_rag.build_context_string(
             query=error_query,
             language_filter="kubernetes",
         )
         assert isinstance(ctx, str)
 
-    def test_security_error_query_terraform(self, rag_with_mock_embeddings):
+    def test_security_error_query_terraform(self, indexed_rag):
         error_query = "CKV_AWS_40: IAM policy allows wildcard actions"
-        ctx = rag_with_mock_embeddings.build_context_string(
+        ctx = indexed_rag.build_context_string(
             query=error_query,
             language_filter="terraform",
         )
         assert isinstance(ctx, str)
 
-    def test_empty_query_handled_gracefully(self, rag_with_mock_embeddings):
+    def test_empty_query_handled_gracefully(self, indexed_rag):
         """Empty query must not raise — return empty string or minimal context."""
-        ctx = rag_with_mock_embeddings.build_context_string(
+        ctx = indexed_rag.build_context_string(
             query="",
             language_filter="kubernetes",
         )
         assert isinstance(ctx, str)
 
-    def test_very_long_query_handled(self, rag_with_mock_embeddings):
+    def test_very_long_query_handled(self, indexed_rag):
         """Queries with many concatenated error messages must not exceed token limits."""
         long_query = " ".join([f"Error {i}: some validation message" for i in range(50)])
-        ctx = rag_with_mock_embeddings.build_context_string(
+        ctx = indexed_rag.build_context_string(
             query=long_query,
             language_filter="kubernetes",
         )
@@ -238,37 +253,34 @@ class TestQueryReformulation:
 
 # ── ChromaDB Integration ──────────────────────────────────────────────────────
 
-class TestChromaDBIntegration:
+class TestOfflineInitialization:
     """Test persistence and collection isolation."""
 
-    def test_index_persists_across_instances(self, tmp_path, mock_embedding_model):
+    def test_index_persists_across_instances(self, tmp_path, offline_index):
         """Second RAGModule pointing to same chroma_path should reuse the index."""
         chroma_path = str(tmp_path / ".chroma")
-        with patch("sentence_transformers.SentenceTransformer", return_value=mock_embedding_model):
-            rag1 = RAGModule(
-                corpus_dir=str(CORPUS_DIR),
-                chroma_path=chroma_path,
-                top_k=3,
-            )
-            rag2 = RAGModule(
-                corpus_dir=str(CORPUS_DIR),
-                chroma_path=chroma_path,
-                top_k=3,
-            )
+        rag1 = RAGModule(
+            corpus_dir=str(CORPUS_DIR),
+            chroma_path=chroma_path,
+            top_k=3,
+        )
+        rag2 = RAGModule(
+            corpus_dir=str(CORPUS_DIR),
+            chroma_path=chroma_path,
+            top_k=3,
+        )
         # Both should initialize without error
-        assert rag1 is not None
-        assert rag2 is not None
+        assert rag1._get_or_create_collection("terraform") is rag2._get_or_create_collection("terraform")
 
-    def test_collections_isolated_by_language(self, tmp_path, mock_embedding_model):
+    def test_collections_isolated_by_language(self, tmp_path, offline_index):
         """kubernetes and terraform corpora must not contaminate each other."""
         chroma_path = str(tmp_path / ".chroma")
-        with patch("sentence_transformers.SentenceTransformer", return_value=mock_embedding_model):
-            rag = RAGModule(
-                corpus_dir=str(CORPUS_DIR),
-                chroma_path=chroma_path,
-                top_k=5,
-            )
+        rag = RAGModule(
+            corpus_dir=str(CORPUS_DIR),
+            chroma_path=chroma_path,
+            top_k=5,
+        )
         # Retrieve for each language — both must succeed
         for lang in ("kubernetes", "terraform", "dockerfile"):
             result = rag.retrieve(query="security best practices", language_filter=lang)
-            assert isinstance(result, list)
+            assert result and all(r["metadata"]["language"] == lang for r in result)

@@ -66,4 +66,8 @@ def test_manuscript_tables_and_figures():
     with pytest.raises(ValueError, match="Figure 1"):
         verify(source.replace("{4o B}{144}", "{4o B}{140}"), summary)
     with pytest.raises(ValueError, match="Figure 2"):
+        verify(source.replace("{0.90}{+8}", "{0.90}{+7}"), summary)
+    with pytest.raises(ValueError, match="Table IV"):
+        verify(source.replace("113/116", "113/115"), summary)
+    with pytest.raises(ValueError, match="Figure 3"):
         verify(source.replace("$+15$", "$+12$"), summary)

@@ -81,11 +81,13 @@ def audit():
     tasks = {t["task_id"]: t for t in items}
     check(len(tasks) == len(items) == 150, "Expected 150 unique tasks")
     output = {}
+    retained = {}
     for model, left, right in load():
         a, b = [index(rows, rag, tasks, model) for rows, rag in [(left,False),(right,True)]]
         excluded = sorted(k for k in tasks if any("error" in x for x in a[k]["attempts"]+b[k]["attempts"]))
         keys = sorted(set(tasks) - set(excluded))
         x, y = [[d[k] for k in keys] for d in (a,b)]
+        retained[model] = list(zip(x, y))
         report = dict(n=len(keys), excluded=excluded, baseline=describe(x), context_label=describe(y))
         for stage in ("first", "final"):
             def value(r):
@@ -94,7 +96,18 @@ def audit():
             gain = sum(value(v) and not value(u) for u,v in zip(x,y))
             report[stage] = dict(loss=loss, gain=gain, exact_p=exact(loss,gain))
         output[model] = report
-    return {"sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+    def totals(pairs):
+        return dict(n=len(pairs), first=[sum(pair[i]["attempts"][0]["functional_correct"]
+                                             for pair in pairs) for i in (0, 1)],
+                    final=[sum(pair[i]["final_functional"] for pair in pairs) for i in (0, 1)])
+
+    full = [pair for rows in retained.values() for pair in rows]
+    without_mini = [pair for m, rows in retained.items() if m != "gpt-4o-mini" for pair in rows]
+    strata = {str(level): totals([p for p in full if p[0]["difficulty"] == level])
+              for level in range(1, 6)}
+    check(len(full) == 599 and len(without_mini) == 449, "Unexpected sample")
+    return {"by_difficulty": strata, "without_mini": totals(without_mini),
+            "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                        for p in sorted(ARCHIVE.glob("*.json"))},
             "first_thresholds": [0,.5,.75,.9,1], "models": output}
 

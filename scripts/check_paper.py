@@ -46,7 +46,23 @@ def verify(source, summary):
 
     tables = [part.split(r"\bottomrule")[0].split(r"\midrule")[1].strip().splitlines()
               for part in source.split(r"\begin{tabular}")[1:]]
-    require([len(t) for t in tables] == [8, 8], "table dimensions")
+    require([len(t) for t in tables] == [4, 8, 8, 5], "table dimensions")
+    def fields(line):
+        return [x.strip() for x in line.rstrip("\\").split("&")]
+
+    for level, line in enumerate(tables[3], 1):
+        d = summary["by_difficulty"][str(level)]
+        change = d["final"][1] - d["final"][0]
+        require(fields(line) == [str(level), str(d["n"]),
+                                 "/".join(map(str, d["first"])),
+                                 "/".join(map(str, d["final"])),
+                                 f"{change:+d}" if change else "0"], f"Table IV level {level}")
+    reduced = summary["without_mini"]
+    b, c = reduced["first"]
+    fb, fc = reduced["final"]
+    require(f'Excluding Mini leaves {reduced["n"]} pairs. B and C pass {b} and {c} first '
+            f'attempts, then {fb} and {fc} final attempts.' in source, "Mini exclusion")
+    tables = tables[1:3]
     models = list(summary["models"].values())
     names = ["4o", "Mini", "Haiku", "Sonnet"]
     require(len(models) == len(names), "model count")
@@ -59,24 +75,28 @@ def verify(source, summary):
             cells = [[v.strip() for v in table[row].rstrip("\\").split("&")] for table in tables]
             data = m[arm]
             expected = [label, "BC"[j], str(m["n"]), *map(str, data["threshold_counts"])]
-            require(cells[0] == expected, f"Table I row {row+1}")
+            require(cells[0] == expected, f"Table II row {row+1}")
             stage = ("first", "final")[j]
             require(cells[1] == [label, stage.title(), *paired_cells(m, stage)],
-                    f"Table II row {row+1}")
+                    f"Table III row {row+1}")
             loss = sum(data["threshold_losses"].values())
             require(bars[row] == (names[i] + " " + "BC"[j], str(loss*4)), f"Figure 1 bar {row+1}")
+    b, c = (models[0][arm]["threshold_counts"] for arm in ("baseline", "context_label"))
+    points = re.findall(r"\\contrast\{\d+\}\{([^}]+)\}\{([^}]+)\}", source)
+    require(points == [(f"{t:.2f}", f"{y-x:+d}") for t, x, y in
+                       zip(summary["first_thresholds"], b, c)], "Figure 2 contrast")
     first, final = (sum(m["context_label"][k] - m["baseline"][k] for m in models)
                     for k in ("first", "final"))
     chart = source.split(r"\begin{picture}(220,108)")[1].split(r"\end{picture}")[0]
     for x, v, start in zip([67,120,173], [first, final-first, final], [0, first, 0]):
         y = 43 + 3*min(start, start+v)
-        require(fr"\put({x},{y})" + r"{\rule{20pt}{" + str(abs(v)*3) + "pt}}" in chart,
-                f"Figure 2 geometry at {x}")
+        require(fr"\put({x},{y})" + r"{\color{" + ("teal" if x == 120 else "ink") + r"}\rule{20pt}{" + str(abs(v)*3) + "pt}}" in chart,
+                f"Figure 3 geometry at {x}")
         line = next(line for line in chart.splitlines() if line.startswith(fr"\put({x+10},"))
-        require("$" + f"{v:+d}" + "$" in line, f"Figure 2 label at {x}")
+        require("$" + f"{v:+d}" + "$" in line, f"Figure 3 label at {x}")
 
 
 if __name__ == "__main__":
     verify((ROOT/"paper/audit.tex").read_text(),
            json.loads((ROOT/"evidence/summary.json").read_text()))
-    print("Both tables and both figures agree with the archived summary.")
+    print("Numerical tables, Mini exclusion and three figures agree with the archived summary.")

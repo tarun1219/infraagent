@@ -31,4 +31,4 @@ Install requirements.txt in a virtual environment. Run `python -m pytest -q` for
 
 The optional future collection runner in scripts/run_experiments.py requires explicit invocation and an output directory. Its default provider is local Ollama. OpenAI and Anthropic calls may cost money. No generation is part of the audit or CI. See `python scripts/run_experiments.py --help` for options. It saves prompts, selected documents, model IDs, raw responses and stop reasons. Use a new directory per configuration. Lexical retrieval and static contract checks differ from the historical protocol. Do not combine new outputs with these logs.
 
-The [legacy directory](legacy/README.md) preserves earlier scripts, simulations and documentation for inspection. The [earlier benchmark paper](https://doi.org/10.2139/ssrn.6829506) shares authorship and data with this audit. This draft carries no journal status claim.
+The [legacy directory](legacy/README.md) preserves earlier scripts, simulations and documentation for inspection. This draft carries no journal status claim.

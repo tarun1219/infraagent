@@ -29,7 +29,7 @@ A deployment engineer who sees a reported success rate of 100\% needs to know th
 
 Infrastructure as code (IaC) makes the distinction particularly important. Consider an application that reads a Kubernetes ConfigMap named \texttt{app-config}. A manifest with the wrong name can be valid YAML, conform to the schema, and satisfy a security scanner. The application still cannot read its configuration. A second manifest can name the object correctly while omitting a required key. Each error calls for a test of the request itself.
 
-The IaCBench preprint reports 100\% correctness for one configuration \cite{prior}. Tarun Tiwari coauthored that study. This retrospective self-audit reuses its benchmark, four models and observations \cite{repo}. We ask what that headline establishes. We reconstruct the acceptance rule, identify decisions sensitive to its parameters and test the interpretation of the reported comparisons. This is a secondary analysis of the same data. It adds no new model generations or independent replication.
+The archived logs record 100\% acceptance for one configuration after retries. This retrospective self-audit reuses the archive's benchmark, four models and observations \cite{repo}. We ask what that figure establishes. We reconstruct the acceptance rule, identify decisions sensitive to its parameters and test the interpretation of the reported comparisons. This is a secondary analysis of the same data. It adds no new model generations or independent replication.
 
 We ask three research questions.
 \begin{enumerate}
@@ -311,7 +311,7 @@ These steps separate two remedies that can otherwise look interchangeable. A str
 The recorded decision combines three fields, two of which can be identical by construction. For Terraform and Dockerfiles in the 4o runner, requiring both syntax and schema therefore adds no independent validation. The score also combines checks with different possible denominators. The quarter-grid diagnostic reveals a distributional difference but cannot assign a specific tool to an individual record. The analysis concerns the measurement procedure.
 
 \subsection{Internal validity}
-As a self-audit, this study is vulnerable to selective emphasis on favorable comparisons. We retain all four originally reported models, show all five cutoffs and report each single-model omission. We inspected source snapshots associated with the released data. A later change to a runner, local edits or differences in tool availability could account for divergence between the source and logs. We cannot verify which conditions were actually delivered. The historical programs, scanner reports, execution environments and provider request identifiers are unavailable for independent replay. The audit checks internal agreement among saved fields. It cannot authenticate their origin.
+As a self-audit, this study is vulnerable to selective emphasis on favorable comparisons. We retain all four archived models, show all five cutoffs and report each single-model omission. We inspected source snapshots associated with the released data. A later change to a runner, local edits or differences in tool availability could account for divergence between the source and logs. We cannot verify which conditions were actually delivered. The historical programs, scanner reports, execution environments and provider request identifiers are unavailable for independent replay. The audit checks internal agreement among saved fields. It cannot authenticate their origin.
 
 \subsection{Missing data and sensitivity}
 Retaining the last scored observation for the interrupted Haiku pair yields 147 and 149 final passes out of 150. Excluding the pair gives 147 and 149 out of 149. The advantage in counts is unchanged, but a perfect C fraction depends on the exclusion. A successful retry might have changed the outcome. We do not impute one. Maintaining a separate interrupted status prevents a service error from being silently interpreted as a property of generated code.
@@ -330,8 +330,7 @@ The 150 Sonnet passes establish acceptance by a recorded rule. They leave deploy
 \section*{Acknowledgment}
 OpenAI ChatGPT generated and revised text throughout the abstract and Sections I--VIII, assisted with source inspection, and generated the analysis code and LaTeX tables and figures from archived records. No new benchmark responses were generated for this study.
 
-\begin{thebibliography}{18}
-\bibitem{prior} T. Tiwari and R. Gupta, IaCBench: How reliably do large language models generate secure infrastructure-as-code? A multi-language benchmark and empirical study of frontier models, SSRN, 2026, doi: 10.2139/ssrn.6829506.
+\begin{thebibliography}{17}
 \bibitem{repo} InfraAgent contributors, IaCBench and InfraAgent, GitHub repository, revisions 64cf601 and 5692533. [Online]. Available: \url{https://github.com/tarun1219/infraagent}
 \bibitem{oracle} E. T. Barr et al., The oracle problem in software testing: A survey, \emph{IEEE Trans. Softw. Eng.}, vol. 41, no. 5, pp. 507--525, 2015.
 \bibitem{evalplus} J. Liu, C. S. Xia, Y. Wang, and L. Zhang, Is your code generated by ChatGPT really correct? Rigorous evaluation of large language models for code generation, arXiv:2305.01210, 2023.

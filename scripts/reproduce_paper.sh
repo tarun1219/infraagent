@@ -7,3 +7,4 @@ trap 'rm -f "$tmp"' EXIT
 "${PYTHON:-python3}" scripts/audit.py > "$tmp"
 diff -u evidence/summary.json "$tmp"
 echo "Archive hashes and paired summary verified."
+"${PYTHON:-python3}" scripts/check_paper.py

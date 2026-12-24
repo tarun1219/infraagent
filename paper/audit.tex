@@ -85,6 +85,8 @@ counts the decisions that change solely because of the threshold. Here $v_i$ is 
 
 For the paired comparisons the signed difference in observed pass fractions is $(W-L)/N_m$. We report $(W+L)/N_m$ as the fraction of tasks that switch outcome. Two conditions can have an identical pass fraction and still disagree on individual tasks. For example, a gain on one task and a loss on another cancel in the first expression and add in the second.
 
+For each stage we report the difference in percentage points and a separate measure of uncertainty about the direction of switches. Under an independent binomial model for discordant pairs, let $\theta$ denote the probability that a switch favors C. We invert the two binomial tails at 0.025 each to obtain a 95\% Clopper--Pearson interval for $\theta$ \cite{cp}. The denominator is $W+L$, so this interval describes direction among switches, not the change in pass rate across all tasks. These are pointwise intervals under a working model. Related prompts may violate independence.
+
 The exact conditional test is discrete \cite{paired}. With two discordant pairs the smallest attainable two-sided probability is $2/2^2=0.50$. More generally, if all $n$ switches point in one direction, the probability is $2^{1-n}$ for $n\geq1$. At least six such switches are needed to cross 0.05. This calculation describes the resolution of the comparison. It does not estimate the probability that the conditions are equivalent.
 
 We also count additional attempts by subtracting the number of trajectories from the total number of scored attempts in each arm. We compare these counts with the net change in passes from first to final. Attempt counts measure calls represented in the log. They cannot be converted to token expenditure, wall time or monetary cost without additional information.
@@ -159,26 +161,27 @@ The Claude Terraform records supply a direct counterexample to interpreting a ma
 The GPT logs show greater variation. On Terraform, 4o has 38 distinct first scores in B and 40 in C, and Mini has 33 in each arm. A value outside the quarter grid rules out the stated quarter-step fallback as the sole source of that value. A value on the grid is ambiguous. For example, three successful checks out of four and one matched fallback pattern both yield 0.75. Even exact equality across an entire subset cannot recover the missing scanner identifiers.
 
 \begin{table}[t]
-\caption{Paired changes at the archived threshold. B/C shows pass counts and L/W shows losses and gains moving from B to C.}
+\caption{Pass counts B/C, B-only and C-only passes L/W, and C minus B in percentage points ($\Delta$). The 95\% interval estimates the share of switches favoring C, in percent.}
 \centering
-\begin{tabular}{llrrr}
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{llrrrrr}
 \toprule
-Model & Stage & B/C & L/W & Exact $p$\\
+Model & Stage & B/C & L/W & $\Delta$ & 95\% CI & Exact $p$\\
 \midrule
-4o & First &145/140&6/1&.125\\
-   & Final &146/146&2/2&1.000\\
-Mini & First &116/118&6/8&.791\\
-     & Final &129/131&2/4&.688\\
-Haiku & First &139/133&11/5&.210\\
-      & Final &147/149&0/2&.500\\
-Sonnet & First &145/145&4/4&1.000\\
-       & Final &148/150&0/2&.500\\
+4o & First & 145/140 & 6/1 & -3.3 & 0.4--57.9 & 0.125\\
+ & Final & 146/146 & 2/2 & 0.0 & 6.8--93.2 & 1.000\\
+Mini & First & 116/118 & 6/8 & +1.3 & 28.9--82.3 & 0.791\\
+ & Final & 129/131 & 2/4 & +1.3 & 22.3--95.7 & 0.688\\
+Haiku & First & 139/133 & 11/5 & -4.0 & 11.0--58.7 & 0.210\\
+ & Final & 147/149 & 0/2 & +1.3 & 15.8--100.0 & 0.500\\
+Sonnet & First & 145/145 & 4/4 & 0.0 & 15.7--84.3 & 1.000\\
+ & Final & 148/150 & 0/2 & +1.3 & 15.8--100.0 & 0.500\\
 \bottomrule
 \end{tabular}
 \label{pairs}
 \end{table}
 \subsection{Retries and discordance}
-Equal totals can hide changes in which requests pass. In Table~\ref{pairs}, Sonnet has 145 first passes in each arm, yet eight tasks switch outcome. For 4o, four final outcomes switch while the totals remain equal. The two Sonnet gains behind a final count of 150 yield an exact probability of 0.50. This small discordant sample establishes neither equivalence nor a reliable improvement.
+Equal totals can hide changes in which requests pass. In Table~\ref{pairs}, Sonnet has 145 first passes in each arm, yet eight tasks switch outcome. For 4o, four final outcomes switch while the totals remain equal. The two Sonnet gains behind a final count of 150 yield an exact probability of 0.50. Both switches favor C. Yet the interval for the share favoring C spans 15.8\% to 100\%, including an even split. The observed full-sample difference is only 1.3 percentage points.
 
 The 4o arms consume 159 and 165 scored attempts for the same 146 final passes. Among retained Haiku records, B rises from 139 to 147 passes and C from 133 to 149. Only failures receive additional attempts. Attributing these gains to feedback would require an equal-budget resampling control.
 
@@ -253,7 +256,7 @@ Retaining the last scored observation for the interrupted Haiku pair yields 147 
 The archive contains one trajectory per task, model and condition. Reusing a task across models creates dependence, and related prompts may cluster within languages. The eight exact comparisons are exploratory. None crosses 0.05 even before any adjustment. This does not bound the effect to a practically negligible range. The threshold grid was examined retrospectively, and the language-specific concentration is a finding for this archive. Generalizing it to newer models, different tools or unseen tasks requires independent evidence.
 
 \section{Reproducibility and Reporting}
-The companion artifact separates the three archived inputs from the historical simulations. The offline checker validates record identities and decisions, matches pairs, applies the exclusion and emits a summary with input hashes. The reproduction command compares this summary with the committed version. It requires only the Python standard library and no provider access. The two numerical tables are checked against the corresponding fields. We retained the HTTP status of the interruption and removed the organization identifier from the error body.
+The companion artifact separates the three archived inputs from the historical simulations. The offline checker validates record identities and decisions, matches pairs, applies the exclusion and emits a summary with input hashes. The reproduction command compares this summary with the committed version. It requires only the Python standard library and no provider access. The two tables and both figures are checked against the corresponding fields. We retained the HTTP status of the interruption and removed the organization identifier from the error body.
 
 A release intended to support stronger claims should preserve four linked objects per attempt. The first is the request, including its task revision, retrieved document identifier and the actual prompt after assembly. The second is the response, including the resolved model revision and stop reason. The third is the validation record, including the tool version, rules applied, explicit failures and unavailable checks. The fourth is the task-specific evidence, including expected values, observed values and the scope of any runtime test. Each object should be joined by a stable attempt identifier. Credentials and sensitive resource details require redaction before release.
 
@@ -273,5 +276,6 @@ OpenAI ChatGPT assisted with manuscript drafting, source inspection, arithmetic 
 \bibitem{santos} F. L. Santos Vargas, R. B. Mansilha, and D. Kreutz, Security-first evaluation of text-to-Terraform: Benchmarking LLMs and SLMs for secure IaC generation, arXiv:2608.02672, 2026.
 \bibitem{repair} L. Chauhan, IaC-Guard-V: A verification framework for LLM-generated infrastructure-as-code repairs, arXiv:2609.28488, 2026.
 \bibitem{paired} M. W. Fagerland, S. Lydersen, and P. Laake, Recommended tests and confidence intervals for paired binomial proportions, \emph{Statistics in Medicine}, 2014, doi: 10.1002/sim.6148.
+\bibitem{cp} C. J. Clopper and E. S. Pearson, The use of confidence or fiducial limits illustrated in the case of the binomial, \emph{Biometrika}, vol. 26, no. 4, pp. 404--413, 1934, doi: 10.1093/biomet/26.4.404.
 \end{thebibliography}
 \end{document}

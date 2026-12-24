@@ -56,17 +56,14 @@ def test_runner_offline(tmp_path, monkeypatch):
     assert len(list(tmp_path.glob("*.json"))) == 4
 
 
-def test_manuscript_tables():
+def test_manuscript_tables_and_figures():
+    from scripts.check_paper import direction_interval, verify
     source = (audit.ROOT / "paper/audit.tex").read_text()
-    tables = [part.split(r"\bottomrule")[0].split(r"\midrule")[1].strip().splitlines()
-              for part in source.split(r"\begin{tabular}")[1:]]
-    assert [len(t) for t in tables] == [8, 8]
-    for i, model in enumerate(audit.audit()["models"].values()):
-        for j, arm in enumerate(("baseline", "context_label")):
-            cells = tables[0][2*i+j].rstrip("\\").split("&")[2:]
-            assert list(map(int, cells)) == [model["n"]] + model[arm]["threshold_counts"]
-        for j, stage in enumerate(("first", "final")):
-            counts, changes, p = tables[1][2*i+j].rstrip("\\").split("&")[2:]
-            assert counts == f"{model['baseline'][stage]}/{model['context_label'][stage]}"
-            assert changes == f"{model[stage]['loss']}/{model[stage]['gain']}"
-            assert float(p) == round(model[stage]["exact_p"], 3)
+    summary = json.loads((audit.ROOT / "evidence/summary.json").read_text())
+    verify(source, summary)
+    assert direction_interval(0, 0) is None
+    assert direction_interval(2, 0) == pytest.approx((.025**.5, 1.))
+    with pytest.raises(ValueError, match="Figure 1"):
+        verify(source.replace("{4o B}{144}", "{4o B}{140}"), summary)
+    with pytest.raises(ValueError, match="Figure 2"):
+        verify(source.replace("$+15$", "$+12$"), summary)

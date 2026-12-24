@@ -50,3 +50,6 @@ api_keys.txt
 paper_figures/
 
 .claude/
+
+# Keep the anonymous submission local
+/paper/anonymous.pdf

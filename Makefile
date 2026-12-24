@@ -11,4 +11,4 @@ install:
 	$(PYTHON) -m pip install -r requirements.txt
 
 paper:
-	tectonic paper/audit.tex
+	$(PYTHON) scripts/build_papers.py

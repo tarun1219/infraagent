@@ -1,6 +1,6 @@
 # IaCBench and InfraAgent
 
-[AIST 2027 full-paper manuscript (PDF)](paper/audit.pdf) · [LaTeX source](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
+[IEEE paper with authors and credentials](paper/audit.pdf) · [LaTeX source](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
 
 **Tarun Tiwari and Amol Kandurwar**
 

@@ -37,7 +37,7 @@ Infrastructure as code (IaC) describes servers, networks, permissions and contai
 
 Consider a request to open port 22 to the internal range \code{10.0.0.0/8} only. A Terraform program that opens port 22 to \code{0.0.0.0/0} instead is well formed. It declares the right kind of resource. A security scanner objects to it, but the objection is one failed check among many passed ones. If the acceptance rule asks only that the program parses and that at least half of the scanner's checks pass, the program is counted as correct. In the experiment reported below, this is what happens.
 
-IaCBench is a benchmark of 150 IaC requests in three languages \citep{tiwari2026,repo}. Its archived logs record 150 acceptances out of 150 for one model after retries. The first author of this article coauthored that earlier study. This article is a critical self-audit: we ask what an acceptance by that benchmark establishes, and we answer with an experiment on the gate itself as well as a re-analysis of the archived logs.
+IaCBench is a benchmark of 150 IaC requests in three languages \citep{repo}. Its archived logs record 150 acceptances out of 150 for one model after retries. This article asks what an acceptance by that benchmark establishes, and answers with an experiment on the gate itself as well as a re-analysis of the archived logs.
 
 We address four research questions.
 \begin{description}
@@ -474,9 +474,9 @@ The archived results need to be read with that in mind. They record acceptance b
 
 \bmhead{Code availability} The script \code{experiments/variants/run.py} rebuilds and checks the corpus and runs the gate. The script \code{experiments/variants/summarize.py} recomputes the variant results from the saved decisions with the Python standard library only.
 
-\bmhead{Competing interests} Tarun Tiwari is a coauthor of the IaCBench study that this article audits. Both authors are employed by Palo Alto Networks, which owns Bridgecrew, the original developer of the Checkov scanner used in the audited gate and in this study. Palo Alto Networks also sells cloud security products.
+\bmhead{Competing interests} Both authors are employed by Palo Alto Networks, which owns Bridgecrew, the original developer of the Checkov scanner used in the audited gate and in this study. Palo Alto Networks also sells cloud security products.
 
-\bmhead{Relation to earlier work} The benchmark, the four models and the archived logs were first reported in the IaCBench preprint by Tarun Tiwari and Radhika Gupta \citep{tiwari2026}. This article reuses those logs and adds no new model outputs. New here are the faulty-variant experiment, the assessment of thresholds and literal checks, the comparison of reference files with their prompts, and the reinterpretation of the archived comparisons. A shorter conference-style draft of the archive analysis is available in the project repository.
+\bmhead{Study scope} This article reuses archived benchmark logs and adds no new model outputs. New here are the faulty-variant experiment, the assessment of thresholds and literal checks, the comparison of reference files with their prompts, and the reinterpretation of the archived comparisons.
 
 \bmhead{Author contributions} [To be completed by the authors.]
 

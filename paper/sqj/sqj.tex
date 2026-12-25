@@ -1,0 +1,542 @@
+% Software Quality Journal manuscript. Class: Springer Nature sn-jnl, basic author-year references.
+% Build: tectonic sqj.tex
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{14395B}
+\definecolor{teal}{HTML}{05716D}
+\definecolor{rust}{HTML}{B4501E}
+\newcommand{\code}[1]{\texttt{#1}}
+\raggedbottom
+
+\begin{document}
+
+\title[Can an IaC benchmark reject a wrong program?]{Can an Infrastructure-as-Code Benchmark Reject a Wrong Program? A Faulty-Variant Audit of IaCBench}
+
+\author*[1]{\fnm{Tarun} \sur{Tiwari}}\email{[corresponding author email]}
+\author[1]{\fnm{Amol} \sur{Kandurwar}}
+\affil[1]{\orgname{Palo Alto Networks}, \orgaddress{\city{Santa Clara}, \state{CA}, \country{USA}}}
+
+\abstract{Benchmarks for generated infrastructure as code often accept a program when it parses, satisfies a schema and scores well on a security scanner. We test whether such an acceptance rule can tell a program that meets the request from one that does not. For 30 IaCBench tasks in Kubernetes, Terraform and Dockerfile, we wrote a program that meets the stated requirements and derived 112 faulty variants, each breaking one requirement quoted from the prompt. The benchmark's archived gate gave every variant the same decision as its correct counterpart. It accepted all 109 variants whose correct counterpart it accepted, including one that opened SSH to the internet. The remaining three belong to a task whose correct answer the gate rejects. Raising the security threshold did not repair this: no cutoff rejected more than three variants. Literal checks already shipped with the tasks, but never called by the gate, rejected 38 of 94 variants and also rejected five correct programs. We then re-examine 1,200 archived trajectories from four language models. Pass counts depend strongly on the threshold and on retries. In one model, two conditions that the available source shows receiving identical prompts still disagree on 14 of 150 first attempts, more than the two conditions do in two of the other three models. We recommend that benchmarks publish, for each required property, a faulty variant that their evaluator demonstrably rejects.}
+
+\keywords{Infrastructure as code, Test oracles, Mutation testing, Benchmark validity, Large language models, Code generation}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Infrastructure as code (IaC) describes servers, networks, permissions and containers in files that tools can apply automatically. Large language models now write such files from a short request, and benchmarks report how often they succeed. A reader who sees a success rate of 100\% will reasonably assume that the generated infrastructure does what was asked. Whether that reading is justified depends on the rule that decides what counts as a success.
+
+Consider a request to open port 22 to the internal range \code{10.0.0.0/8} only. A Terraform program that opens port 22 to \code{0.0.0.0/0} instead is well formed. It declares the right kind of resource. A security scanner objects to it, but the objection is one failed check among many passed ones. If the acceptance rule asks only that the program parses and that at least half of the scanner's checks pass, the program is counted as correct. In the experiment reported below, this is what happens.
+
+IaCBench is a benchmark of 150 IaC requests in three languages \citep{tiwari2026,repo}. Its archived logs record 150 acceptances out of 150 for one model after retries. The first author of this article coauthored that earlier study. This article is a critical self-audit: we ask what an acceptance by that benchmark establishes, and we answer with an experiment on the gate itself as well as a re-analysis of the archived logs.
+
+We address four research questions.
+\begin{description}
+\item[RQ1] Does the archived gate distinguish a program that meets a request from one that breaks a stated requirement?
+\item[RQ2] Can a stricter security threshold, or the literal checks that already ship with the tasks, supply the missing discrimination?
+\item[RQ3] How much do the archived pass counts depend on the security threshold and on the number of attempts?
+\item[RQ4] What can the archived comparison between a baseline and a context condition support?
+\end{description}
+
+The article makes the following contributions.
+\begin{enumerate}
+\item A faulty-variant experiment on an IaC benchmark gate: 30 correct programs and 112 single-fault variants across three languages and five difficulty levels, each fault tied to a phrase in the prompt and to an executable assertion that detects it.
+\item Evidence that the gate errs in both directions. It accepts every variant of every correct program that it accepts, and it rejects a correct answer to one task because the prompt requires what the scanner forbids.
+\item An account of why two inexpensive remedies fall short, namely a higher threshold and literal pattern matching.
+\item A re-analysis of 1,200 archived trajectories showing threshold sensitivity, a retry-driven reversal, and an accidental comparison of identical prompts that indicates how much two runs can differ without any treatment.
+\item Practical advice for teams that build IaC evaluation or deployment pipelines, and a public corpus and script that reproduce every reported count.
+\end{enumerate}
+
+Section~\ref{sec:related} reviews related work. Section~\ref{sec:method} describes the benchmark, the gate, the faulty-variant procedure and the archive analysis. Section~\ref{sec:results} reports results, beginning with the faulty variants. Sections~\ref{sec:discussion} and~\ref{sec:threats} discuss implications and threats to validity.
+
+\section{Related work}\label{sec:related}
+
+\subsection{Test oracles}
+
+A test oracle decides whether observed behavior is acceptable. \citet{barr2015} survey the difficulty of obtaining one and separate oracles that are specified, derived, implicit or supplied by people. Parsing and schema validation resemble implicit oracles. They detect programs that are wrong for any request, and carry no information about a particular request. \citet{jahangirova2016} treat the oracle itself as an object to be assessed, looking for both false alarms and missed faults. We adopt that two-sided view. An IaC gate can reject a correct program as well as accept a faulty one, and we report both.
+
+Benchmarks for general-purpose code have faced the same question. \citet{liu2023} extended the tests of an existing benchmark and found that programs previously counted as correct were wrong. \citet{ebrahimi2026} audited two code-editing benchmarks and reported limits in how well their tests certify an edit. \citet{usami2026} separated the decision to admit a candidate from the result finally returned for a task, and used deliberately introduced violations to confirm that their expanded tests could detect them. These studies concern executable programs with input and output tests. IaC programs are declarative, and running them usually needs a cloud account or a cluster, so benchmark authors have a strong incentive to rely on static checks.
+
+\subsection{Mutation testing}
+
+Mutation testing introduces small faults into a program and asks whether a test suite notices \citep{demillo1978,jia2011}. The proportion detected is used as a measure of test adequacy. \citet{just2014} found a correlation between the detection of mutants and the detection of real faults, although some real faults had no matching mutation operator. Our procedure uses the same logic with two changes. The object under assessment is a benchmark's acceptance gate, not a project's test suite. The faults are not generated by syntactic operators. Each one contradicts a requirement that can be quoted from the prompt, which avoids the equivalent mutants that would arise if an edit touched a detail the prompt leaves open. The cost is that such variants must be written by hand.
+
+\subsection{Evaluation of infrastructure as code}
+
+Research on IaC has covered defects, security smells and testing practice \citep{rahman2019map,rahman2019,hasan2020}. \citet{sokolowski2024} automate unit testing for IaC programs written in general-purpose languages. Security scanners encode a further body of knowledge, but their findings are recommendations about resources in general. They do not know what a user requested.
+
+Several benchmarks evaluate IaC generated by language models. IaC-Eval supplies 458 Terraform problems and pairs each request with a specification of its intent, against which a generated program is checked \citep{kon2024}. \citet{nekrasov2025} extended that benchmark with cloud emulation. They measured technical validity and agreement with intent separately, found that improvements in the first were not matched by the second, and named the difference the correctness--congruence gap. This is the closest prior result to ours. It shows that valid programs from language models often miss the intent. We show that a gate without an intent check cannot reveal such misses even when they are planted, and we measure how much a threshold or literal patterns would recover.
+
+Other work moves evaluation closer to deployment. Multi-IaC-Eval covers several formats \citep{davidson2025}, \citet{zhang2025} assess whether generated templates deploy, and SWE-InfraBench checks edits to cloud infrastructure repositories with unit tests \citep{tarasova2026}. TerraFormer uses verifier feedback on syntax, deployability and policy compliance during training \citep{jana2026}. \citet{santos2026} evaluate security with two scanners and report that syntactic validity and security compliance are largely decoupled. \citet{chauhan2026} studies whether IaC repairs resolve an issue without causing a regression. Table~\ref{tab:related} positions this article.
+
+\begin{table}[t]
+\caption{Position of this article relative to the closest studies}\label{tab:related}
+\begin{tabular}{@{}p{0.23\textwidth}p{0.33\textwidth}p{0.34\textwidth}@{}}
+\toprule
+Study & Question & Relation to this article\\
+\midrule
+\citet{liu2023} & Do stronger tests change code generation results? & Same concern, for executable functions\\
+\citet{kon2024} & Do Terraform programs satisfy a stated intent? & Provides an intent check that the audited gate lacks\\
+\citet{nekrasov2025} & How do validity and intent differ on IaC-Eval? & Measures model errors; we measure the gate's ability to see them\\
+\citet{santos2026} & Are generated Terraform programs secure? & Studies scanner outcomes; we study their use as a proxy for correctness\\
+\citet{usami2026} & Does admission preserve task-level correctness? & Uses planted violations as a control, for Python tasks\\
+\botrule
+\end{tabular}
+\end{table}
+
+\subsection{Repeated runs, retrieval and repair}
+
+Language models can return different programs for the same prompt. \citet{ouyang2025} document this for code generation and warn that conclusions may not hold if it is ignored. \citet{atil2024} observe variation even under settings intended to be deterministic. Any comparison based on one run per task therefore includes run-to-run differences. Retrieval adds external text to a prompt \citep{lewis2020}, and iterative refinement feeds an assessment of one output into the next \citep{madaan2023}. Both appear in the archive we study, and both can only be credited with an effect when the change exceeds what repeated identical runs would produce.
+
+\citet{goodman2016} distinguish reproducing methods, results and inferences. The archived counts are reproducible from the logs. This article is mostly about the third sense: whether the inferences drawn from those counts follow. Documentation practices for datasets \citep{gebru2021} are relevant here, because several questions raised below could have been settled by records that were never saved.
+
+\section{Method}\label{sec:method}
+
+\subsection{Benchmark and archive}\label{sec:archive}
+
+IaCBench contains 50 tasks each for Kubernetes, Terraform and Dockerfile, with ten tasks at each of five difficulty levels per language. Each task has a natural-language prompt and a block of validation metadata listing required resource types, API versions, required text patterns and forbidden text patterns.
+
+The archive holds the decisions for four models: GPT-4o, GPT-4o-mini, Claude Haiku 4.5 and Claude Sonnet 4.5. We refer to them as 4o, Mini, Haiku and Sonnet. The 4o log comes from revision \code{64cf601} of the public repository and the other three from revision \code{5692533}. The logs contain syntax and schema flags, a security score and a pass decision for each attempt. They do not contain the generated programs, the prompts sent, or the scanner reports.
+
+Each model attempted every task under two conditions. We use the following plain definitions throughout.
+\begin{description}
+\item[Baseline] The model receives the task prompt.
+\item[Context] The model is meant to receive the task prompt preceded by an excerpt from a reference document about the same language.
+\end{description}
+In both conditions a rejected program could be followed by up to two more attempts, each prompted with feedback about the rejection. The first attempt is thus the only stage at which the two conditions differ by design in nothing except the excerpt. The words \emph{baseline} and \emph{context} are labels stored in the logs. Section~\ref{sec:mini} shows why the label does not guarantee that the excerpt was delivered.
+
+There are $4\times150\times2=1{,}200$ trajectories. One Haiku trajectory in the context condition ended in a rate-limit error on task \code{k8s-050}. We exclude both members of that pair, which leaves 599 pairs and 1,377 scored attempts. Keeping the last scored observation instead gives Haiku 147 and 149 final passes out of 150, compared with 147 and 149 out of 149 after exclusion.
+
+\subsection{The acceptance gate}\label{sec:gate}
+
+For a program with syntax flag $s$, schema flag $v$ and security score $q$, the gate at threshold $t$ is
+\begin{equation}
+G_t=\mathbf{1}\{s=1,\ v=1,\ q\ge t\}. \label{eq:gate}
+\end{equation}
+The archive uses $t=0.50$, and the stored field \code{functional\_correct} agrees with $G_{0.50}$ on every scored attempt. Table~\ref{tab:gate} lists how the 4o runner computes each input.
+
+\begin{table}[t]
+\caption{How the archived GPT-4o runner computes the inputs to the gate}\label{tab:gate}
+\begin{tabular}{@{}p{0.14\textwidth}p{0.25\textwidth}p{0.25\textwidth}p{0.26\textwidth}@{}}
+\toprule
+Input & Kubernetes & Terraform & Dockerfile\\
+\midrule
+Syntax & YAML parses & Braces nearly balance and a block keyword occurs & Text contains \code{FROM}\\
+Schema & kubeconform in strict mode; YAML parsing if it is missing & Copy of the syntax flag & Copy of the syntax flag\\
+Security & \multicolumn{3}{p{0.76\textwidth}}{Share of Checkov checks passed. If Checkov is missing or applies no checks, one minus 0.25 for each of a few risky text patterns}\\
+\botrule
+\end{tabular}
+\end{table}
+
+Two features matter for what follows. First, the validation function receives the program and the name of its language. It does not receive the prompt or the task metadata. The gate therefore cannot test fulfillment of the request directly. Any discrimination it has must come from faults that happen to disturb the syntax, the schema or the security score. How often that happens is an empirical question, and RQ1 measures it. Second, the runner silently changes its measurement procedure when a tool is unavailable, and the logs do not say which procedure was used.
+
+\subsection{Faulty-variant experiment}\label{sec:variants}
+
+Figure~\ref{fig:design} summarizes the experiment. A \emph{witness} is a program that meets the requirements we check for a task. A \emph{faulty variant} is the witness with one edit that breaks one requirement.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, box/.style={draw=ink, rounded corners=2pt, align=center, minimum height=9mm, text width=25mm}, >={Stealth[length=2mm]}]
+\node[box] (p) {Task prompt};
+\node[box, right=9mm of p] (w) {Witness\\meets the request};
+\node[box, draw=rust, right=9mm of w] (f) {Faulty variant\\one phrase broken};
+\node[box, below=11mm of w, text width=31mm] (a) {Task assertion\\(this study)};
+\node[box, below=11mm of f, text width=31mm] (g) {Archived gate\\syntax, schema, score};
+\node[below=5mm of a, align=center] (ar) {accepts witness,\\rejects variant\\(required by construction)};
+\node[below=5mm of g, align=center] (gr) {same decision\\or different decision?\\(measured)};
+\draw[->] (p)--(w); \draw[->] (w)--(f);
+\draw[->] (w)--(a); \draw[->] (f)--(a); \draw[->] (w)--(g); \draw[->] (f)--(g);
+\draw[->] (a)--(ar); \draw[->] (g)--(gr);
+\end{tikzpicture}
+\caption{Faulty-variant experiment. The assertion shows that each fault is present and detectable. The gate is then run unchanged on the same two programs}\label{fig:design}
+\end{figure}
+
+\paragraph{Task sample.} We took the first two tasks, in file order, at each difficulty level of each language. This rule gives 30 tasks and leaves no choice to the experimenter about which tasks to include.
+
+\paragraph{Witnesses.} One witness was written per task. Each follows the prompt and the security advice in the benchmark's own system prompt, such as running containers as a non-root user. All witnesses were completed before the gate was run on any of them, and none was changed afterwards.
+
+\paragraph{Faults.} We defined four classes in advance and wrote one variant per class wherever the task allowed it.
+\begin{description}
+\item[Identity] A requested name, image, machine type or similar identifier is replaced by another valid one.
+\item[Value] A requested setting, such as a port, a replica count or a condition, is given a different legal value.
+\item[Omission] A requested element is removed.
+\item[Link] A reference between two parts of the program is redirected or removed, so that parts which exist no longer work together.
+\end{description}
+Every task has an identity, value and omission variant. Twenty-two tasks have a link variant; the other eight offer no suitable reference. This gives $30\times3+22=112$ variants. Table~\ref{tab:examples} shows examples and Appendix~\ref{app:corpus} lists the requirement broken by each variant.
+
+\begin{table}[t]
+\caption{Examples of faulty variants}\label{tab:examples}
+\begin{tabular}{@{}p{0.11\textwidth}p{0.1\textwidth}p{0.36\textwidth}p{0.33\textwidth}@{}}
+\toprule
+Class & Task & Phrase in the prompt & Edit\\
+\midrule
+Identity & \code{df-031} & distroless Python as the final runtime image & Final stage uses \code{python:3.12}\\
+Value & \code{tf-011} & from 10.0.0.0/8 only & Source range is \code{0.0.0.0/0}\\
+Omission & \code{k8s-022} & a PodDisruptionBudget ensuring minAvailable=2 & Object removed\\
+Link & \code{k8s-011} & Service selector matches the Deployment pod labels & Selector names a different label value\\
+\botrule
+\end{tabular}
+\end{table}
+
+\paragraph{Checks on the corpus.} The build script enforces four conditions and stops if any fails. The requirement must be a verbatim phrase of the prompt. The edit must match exactly one place in the witness. An executable assertion for that requirement must accept the witness. The same assertion must reject the variant. Assertions operate on parsed YAML and HCL and on Dockerfile instructions grouped by build stage, so a comment containing the expected text does not satisfy them.
+
+\paragraph{Running the gate.} We import the validation function from the archived 4o runner without modification. It runs in two configurations. In the \emph{tools} configuration Checkov 3.2.529 and kubeconform 0.7.0 are available. In the \emph{fallback} configuration neither tool is available, and the runner's own fallback rules decide. The versions used in 2026 to create the logs were not recorded. No program was deployed and no language model was called to produce the measured decisions.
+
+\paragraph{Measures.} A variant is \emph{eligible} when the gate accepts its witness; only then can a rejection be credited to the fault. The \emph{rejection rate} is the share of eligible variants that the gate rejects. It corresponds to a mutation score. We separately count rejected witnesses, which are false alarms. Because variants of one task share a witness, we attach uncertainty to tasks, not to variants, using an exact binomial interval \citep{clopper1934}. The tasks were selected by rule and not at random, so this interval is a guide to resolution under a working model.
+
+\paragraph{Shipped literal checks.} For RQ2 we also implement the checks that each task's metadata describes: required resource types, required API versions, required patterns and forbidden patterns, applied after removing comments. The archived runner never reads these fields.
+
+\paragraph{Reference files.} The repository includes 32 reference solutions whose filenames begin with a task identifier. An archived script used them as a human baseline. We compare each file with the prompt for the identifier in its name, using required resource types for Kubernetes and Terraform and the requested base image for Dockerfiles.
+
+\subsection{Archive analysis}\label{sec:analysis}
+
+For RQ3 we recompute first-attempt decisions at thresholds 0, 0.50, 0.75, 0.90 and 1.00. A threshold of zero leaves only the structural flags. We do not recompute final decisions, since a different threshold would have triggered different retries.
+
+For RQ4 we compare the two conditions task by task. Let $L$ be the number of tasks passed only in the baseline condition and $W$ the number passed only in the context condition. We report the difference $(W-L)/N$ and the switching rate $(W+L)/N$, because gains and losses can cancel. For direction we use the exact form of the test by \citet{mcnemar1947}, which for $n=L+W$ gives
+\begin{equation}
+p=\min\Bigl(1,\ 2^{1-n}\sum_{i=0}^{\min(L,W)}\tbinom{n}{i}\Bigr).
+\end{equation}
+\citet{fagerland2014} discuss this and alternative tests for paired proportions. The eight tests are exploratory and unadjusted. Tasks recur across models, so pooled counts describe the archive and are not independent observations.
+
+\section{Results}\label{sec:results}
+
+\subsection{RQ1: The gate does not separate correct from faulty programs}\label{sec:rq1}
+
+Table~\ref{tab:main} gives the central result. In the tools configuration the gate accepts 29 of 30 witnesses. All 109 variants of those witnesses are accepted as well, a rejection rate of zero. In the fallback configuration it accepts all 30 witnesses and all 112 variants. In both configurations, each of the 112 variants receives the same decision as its witness.
+
+\begin{table}[t]
+\caption{Decisions of the archived gate at the original threshold of 0.50. Eligible variants are those whose witness is accepted}\label{tab:main}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Tools available} & \multicolumn{3}{c}{Fallback rules}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+& Witnesses & Eligible & Variants & Witnesses & Eligible & Variants\\
+& accepted & variants & rejected & accepted & variants & rejected\\
+\midrule
+Kubernetes & 9 of 10 & 34 & 0 & 10 of 10 & 37 & 0\\
+Terraform & 10 of 10 & 38 & 0 & 10 of 10 & 38 & 0\\
+Dockerfile & 10 of 10 & 37 & 0 & 10 of 10 & 37 & 0\\
+\midrule
+Identity & & 29 & 0 & & 30 & 0\\
+Value & & 29 & 0 & & 30 & 0\\
+Omission & & 29 & 0 & & 30 & 0\\
+Link & & 22 & 0 & & 22 & 0\\
+\midrule
+All & 29 of 30 & 109 & 0 & 30 of 30 & 112 & 0\\
+\botrule
+\end{tabular}
+\end{table}
+
+The outcome does not vary with language, fault class or difficulty level. Counted by task, all variants were accepted for 29 of 29 eligible tasks, with an exact 95\% interval of 88.1\% to 100\%.
+
+The insensitivity goes deeper than the final decision. In the tools configuration, 96 of 112 variants leave all three gate inputs exactly as they were. The other 16 change the security score only. Fifteen lower it, and one raises it: replacing the requested distroless image in \code{df-031} by a full Python image moves the score from 0.96 to 1.00. In the fallback configuration all 142 programs, correct or faulty, receive a score of 1.00.
+
+\paragraph{Security faults.} Because the gate includes a security scanner, one might expect it to catch faults that weaken security. Table~\ref{tab:security} lists eight variants of that kind. All are accepted. In five the score does not change. In the other three it falls by at most 0.07, since one additional failed check is averaged with many that pass.
+
+\begin{table}[t]
+\caption{Variants that weaken a requested security property. All are accepted by the gate in the tools configuration}\label{tab:security}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Task & Fault introduced & Witness score & Variant score\\
+\midrule
+\code{tf-011} & SSH open to the internet instead of 10.0.0.0/8 & 0.867 & 0.800\\
+\code{k8s-031} & Root filesystem made writable & 0.956 & 0.945\\
+\code{df-021} & Non-root user removed & 1.000 & 0.978\\
+\code{df-031} & Container runs as user 0 & 0.960 & 0.960\\
+\code{tf-012} & Endpoint condition inverted & 0.667 & 0.667\\
+\code{tf-031} & TLS condition inverted & 0.750 & 0.750\\
+\code{tf-032} & MFA condition inverted & 1.000 & 1.000\\
+\code{df-042} & Vulnerability scan no longer blocks & 1.000 & 1.000\\
+\botrule
+\end{tabular}
+\end{table}
+
+\paragraph{A correct answer that cannot pass.} The one rejected witness belongs to \code{k8s-001}, which asks for a ConfigMap named \code{app-config} in the default namespace. The only Checkov check that applies to a bare ConfigMap, \code{CKV\_K8S\_21}, states that the default namespace should not be used. A program that does what was asked passes zero of one checks and scores 0.00. Moving the object to another namespace, which contradicts the prompt, raises the score to 1.00.
+
+The archive shows the consequence. Both GPT models, in both conditions, were rejected on \code{k8s-001} at all three attempts with a score of 0.00 each time. These twelve rejections are what one would expect if the models had answered correctly. The programs were not saved, so this cannot be confirmed.
+
+\paragraph{Reference files.} A similar pattern occurs in material that we did not construct. Of the 32 reference files, 15 lack a resource type or base image that the prompt for their identifier requires. For example, the file named for \code{tf-008} defines a Kubernetes cluster where the prompt asks for a DynamoDB table. The gate accepts all 15 in both configurations. In the archived human-baseline run, 12 of these 15 were recorded as functionally correct. Meanwhile the reference for \code{k8s-001}, which does match its prompt, was recorded as incorrect. The files may have been written for an earlier task list. What matters here is that no step in the pipeline exposed the mismatch.
+
+\subsection{RQ2: A stricter threshold does not help, and literal checks help only partly}\label{sec:rq2}
+
+Table~\ref{tab:cutoffs} repeats the experiment at higher thresholds. The best result is three rejections among 105 eligible variants, at 0.75. At 0.90 the gate rejects no eligible variant, while the number of correct programs it accepts drops to 23. At 1.00 it rejects one variant in 40 and accepts only 11 of 30 correct programs. Raising the threshold mainly rejects correct programs.
+
+\begin{table}[t]
+\caption{Effect of the security threshold on the variant experiment, tools configuration}\label{tab:cutoffs}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Threshold & Correct programs accepted & Eligible variants & Variants rejected\\
+\midrule
+0.50 & 29 of 30 & 109 & 0\\
+0.75 & 28 of 30 & 105 & 3\\
+0.90 & 23 of 30 & 87 & 0\\
+1.00 & 11 of 30 & 40 & 1\\
+\botrule
+\end{tabular}
+\end{table}
+
+This follows from Eq.~\ref{eq:gate}. If a witness $x$ and a variant $x'$ have the same flags and score, then $G_t(x)=G_t(x')$ for every $t$. This is the case for 96 of the 112 variants, and no choice of threshold can separate them from their witnesses.
+
+The literal checks shipped with the tasks do better, at a price. They reject five of the 30 correct programs. Among the 25 tasks whose witness they accept, they reject 38 of 94 variants (40.4\%). Table~\ref{tab:literal} shows that they are most useful for omissions and nearly blind to broken links, where every expected word is still present.
+
+\begin{table}[t]
+\caption{Variants rejected by the literal checks in the task metadata, for the 25 tasks whose correct program passes them}\label{tab:literal}
+\begin{tabular}{@{}lrr@{\hspace{3em}}lrr@{}}
+\toprule
+Fault class & Rejected & Eligible & Language & Rejected & Eligible\\
+\midrule
+Omission & 16 & 25 & Dockerfile & 16 & 31\\
+Value & 11 & 25 & Kubernetes & 15 & 37\\
+Identity & 10 & 25 & Terraform & 7 & 26\\
+Link & 1 & 19 & & &\\
+\botrule
+\end{tabular}
+\end{table}
+
+The five false alarms arise in two ways. Some patterns fix a spelling that the prompt leaves open. The pattern \code{node server.js} fails a Dockerfile that starts the same command in JSON form, and \code{multi\_az = true} fails a Terraform file whose equals signs are aligned. In \code{tf-011} the metadata contradicts the prompt: it forbids the text \code{0.0.0.0/0}, although the prompt asks for all outbound traffic to be allowed. Each task-specific assertion in our corpus, by contrast, accepts the witness and rejects its variant. That is true by construction. It demonstrates that each fault is detectable by static analysis, not that our assertions form a complete oracle.
+
+\subsection{RQ3: Archived pass counts depend on the threshold and on retries}\label{sec:rq3}
+
+\subsubsection{Threshold}
+
+Table~\ref{tab:threshold} gives first-attempt passes in the archive. At 0.50, 4o and Sonnet are level in the baseline condition with 145 passes each. At 0.75 they differ by 34 and at 1.00 by 71. Across all models, moving from 0.50 to 0.75 changes 131 decisions. Of these, 123 are Terraform programs from the GPT models and eight are Dockerfiles from the Claude models (Fig.~\ref{fig:loss}).
+
+\begin{table}[t]
+\caption{Archived first-attempt pass counts by security threshold}\label{tab:threshold}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Model & Condition & Tasks & 0 & 0.50 & 0.75 & 0.90 & 1.00\\
+\midrule
+4o & Baseline &150&149&145&109&74&58\\
+   & Context &150&148&140&107&82&45\\
+Mini & Baseline &150&128&116&90&65&51\\
+     & Context &150&128&118&90&69&54\\
+Haiku & Baseline &149&139&139&135&109&109\\
+      & Context &149&133&133&132&111&111\\
+Sonnet & Baseline &150&146&145&143&129&129\\
+       & Context &150&145&145&144&125&125\\
+\botrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar, width=0.78\textwidth, height=6.2cm, xmin=0, xmax=40, bar width=7pt, y dir=reverse,
+ symbolic y coords={4o baseline,4o context,Mini baseline,Mini context,Haiku baseline,Haiku context,Sonnet baseline,Sonnet context}, ytick={4o baseline,4o context,Mini baseline,Mini context,Haiku baseline,Haiku context,Sonnet baseline,Sonnet context},
+ xlabel={First attempts accepted at 0.50 and rejected at 0.75}, axis lines*=left, tick style={draw=none}, bar shift=0pt,
+ nodes near coords, every node near coord/.append style={font=\footnotesize}, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+ legend style={draw=none, at={(0.98,0.12)}, anchor=south east, font=\footnotesize}, legend cell align=left, area legend, enlarge y limits=0.09]
+\addplot[fill=ink, draw=none] coordinates {(36,4o baseline) (33,4o context) (26,Mini baseline) (28,Mini context)};
+\addplot[fill=rust, draw=none] coordinates {(4,Haiku baseline) (1,Haiku context) (2,Sonnet baseline) (1,Sonnet context)};
+\legend{All Terraform, All Dockerfile}
+\end{axis}
+\end{tikzpicture}
+\caption{Archived decisions that change when the threshold rises from 0.50 to 0.75}\label{fig:loss}
+\end{figure}
+
+The threshold can also reverse a comparison. For 4o, the context condition trails the baseline by five passes at 0.50, leads by eight at 0.90 and trails by thirteen at 1.00, on the same first attempts.
+
+\subsubsection{Were the models scored by the same instrument?}
+
+The security scores themselves suggest that they were not. The fallback rule of the 4o runner can only produce multiples of 0.25. Of 600 GPT first attempts, 347 have a score that is not a multiple of 0.25. Of 598 Claude first attempts, none does. All 200 Claude Terraform first attempts score exactly 1.00. When we ran Checkov on our ten Terraform witnesses, one scored 1.00.
+
+Task \code{k8s-001} sharpens the point. All four Claude trajectories score 1.00 on it at the first attempt. In the Checkov version we used, a ConfigMap in the default namespace scores 0.00. Either the four Claude programs did not use the namespace that the prompt demands, or their score did not come from Checkov. The score pattern favors the second reading. The Claude runner is not in the archive, so we cannot settle the matter. In either case the archived scores do not support ranking GPT and Claude models by security.
+
+\subsubsection{Retries}
+
+Table~\ref{tab:pairs} reports both stages. Over the 599 pairs, the baseline condition leads by nine first-attempt passes (545 to 536). After retries the context condition leads by six (576 to 570). The baseline gains 25 passes from 86 extra attempts and the context condition gains 40 from 93. The reversal remains when any one of the four models is left out. It is an accounting result: a condition with more initial failures receives more further chances. It does not show that context improves repair, which would require a control that spends the same number of attempts without feedback.
+
+\begin{table}[t]
+\caption{Paired comparison of the two conditions. $L$ and $W$ are tasks passed only in the baseline and only in the context condition}\label{tab:pairs}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Model & Stage & Baseline & Context & $L$/$W$ & Difference (points) & Exact $p$\\
+\midrule
+4o & First & 145 & 140 & 6/1 & $-3.3$ & 0.125\\
+ & Final & 146 & 146 & 2/2 & 0.0 & 1.000\\
+Mini & First & 116 & 118 & 6/8 & $+1.3$ & 0.791\\
+ & Final & 129 & 131 & 2/4 & $+1.3$ & 0.688\\
+Haiku & First & 139 & 133 & 11/5 & $-4.0$ & 0.210\\
+ & Final & 147 & 149 & 0/2 & $+1.3$ & 0.500\\
+Sonnet & First & 145 & 145 & 4/4 & 0.0 & 1.000\\
+ & Final & 148 & 150 & 0/2 & $+1.3$ & 0.500\\
+\botrule
+\end{tabular}
+\end{table}
+
+The 150 final passes of Sonnet illustrate the limits of a single figure. On the first attempt it passed 145 tasks in each condition, and eight tasks changed outcome between conditions. The final advantage over the baseline rests on two tasks. And, by the results in Section~\ref{sec:rq1}, acceptance of all 150 does not show that any particular request was fulfilled.
+
+\subsection{RQ4: An accidental identical-prompt comparison}\label{sec:mini}
+
+The archive contains what appears to be an unplanned control. In the available source of the Mini runner, the outer loop builds a prompt with the reference excerpt and stores it in a local variable. It then calls the evaluation function with the original task. That function reads the prompt from the task, so the excerpt is never sent. The record is nevertheless labelled as belonging to the context condition. If this source produced the logs, the two Mini conditions are two runs of the same prompts with the same settings.
+
+Under that reading, the Mini comparison measures how much two runs differ without any treatment. The first-attempt decision differs on 14 of 150 tasks, or 9.3\% (exact 95\% interval 5.2\% to 15.2\%). At least one of the three gate inputs differs on 47 tasks, or 31.3\%. The temperature was 0.2, so some variation is expected.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\textwidth, height=5.2cm, ymin=0, ymax=20, symbolic x coords={4o,Sonnet,Mini,Haiku}, xtick={4o,Sonnet,Mini,Haiku}, enlarge x limits=0.18,
+ ylabel={Tasks that switch (\%)}, axis lines*=left, ymajorgrids, grid style={gray!25}, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+ xticklabels={4o,Sonnet,{Mini\\(same prompt)},Haiku}, xticklabel style={align=center}, ybar, bar shift=0pt, bar width=26pt, error bars/y dir=both, error bars/y explicit]
+\addplot[fill=ink, draw=none, error bars/.cd, y dir=both, y explicit, error bar style={black}] coordinates {(4o,4.7) += (0,4.7) -= (0,2.8) (Sonnet,5.3) += (0,4.9) -= (0,3.0) (Haiku,10.7) += (0,6.2) -= (0,4.4)};
+\addplot[fill=teal, draw=none, error bars/.cd, y dir=both, y explicit, error bar style={black}] coordinates {(Mini,9.3) += (0,5.9) -= (0,4.1)};
+\end{axis}
+\end{tikzpicture}
+\caption{Share of tasks whose first-attempt decision differs between the two conditions, with exact 95\% intervals. According to the available source, the two Mini conditions used the same prompts}\label{fig:switch}
+\end{figure}
+
+Figure~\ref{fig:switch} sets this beside the other models. The conditions differ on 7 tasks for 4o, 8 for Sonnet and 16 of 149 for Haiku. The intervals overlap throughout. 4o and Sonnet show less disagreement than the pair that appears to have had no treatment. The amount of switching therefore gives no sign of a context effect. Each model has its own variability, so the Mini figure is an indication of scale and not a noise estimate for the others.
+
+Direction does not help either. None of the eight exact tests in Table~\ref{tab:pairs} falls below 0.05, even without adjustment. This is not evidence that context has no effect. With one run per task and so few switches, a moderate effect could easily be missed. In the final stage, where Sonnet and Haiku each have two switches, the smallest possible two-sided value is 0.50.
+
+We draw a narrow conclusion. The archive does not support a claim that context changed the pass rate of any model. For Mini, the comparison probably never tested it. Two caveats apply. The source shows a code path, and does not prove which revision was executed. The runs were also made one after the other, so any change in the service over time would be included in the difference.
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{What an acceptance means}
+
+The statement that the gate accepted 150 of 150 programs is reproducible. The statement that 150 of 150 programs were correct does not follow from it. Our experiment does not estimate how many accepted programs were wrong. It shows something about the instrument: had some of them contained faults like the 112 we planted, the recorded decisions would have looked the same.
+
+One response is that this is obvious, because the gate never reads the request. We agree that inspection of the source is enough to raise the concern. It is not enough to size it. A scanner and a schema validator might have reacted to many faults incidentally, in particular to omissions and to weakened security settings. They did not, at the threshold in use. The field was also named \code{functional\_correct}, which invites the stronger reading. A simple experiment of this kind would have exposed the difference before publication.
+
+\subsection{Why averaging hides the finding that matters}
+
+Checkov did react to three of the eight security faults in Table~\ref{tab:security}. The reaction was lost in the score. A share of passed checks weights every check equally, so a program with many routine checks can absorb a serious failure. It also depends on how many checks happen to apply. A single inapplicable recommendation sank the correct answer to \code{k8s-001}, while an SSH port open to the internet cost \code{tf-011} less than 0.07. Scanner output is better used as a list of named findings, some of which block, than as an average compared with a cutoff.
+
+\subsection{Advice for teams building IaC pipelines}\label{sec:advice}
+
+The same issues arise when generated or human-written IaC passes through a continuous integration pipeline. We suggest the following.
+
+\begin{enumerate}
+\item \textbf{Test the gate with a program that should fail.} For each mandatory property, keep one correct program and one faulty variant. Run both whenever the gate, a scanner or its configuration changes. If the decisions match, the property is not being checked.
+\item \textbf{State requirements as assertions on parsed structure.} Check that the selector matches the labels, or that the ingress range equals the approved one. Searching for text fails in both directions, as Section~\ref{sec:rq2} shows.
+\item \textbf{Give priority to links between resources.} Broken links were the class that literal checks missed almost entirely. They leave each resource valid in isolation.
+\item \textbf{Block on named findings.} Select the scanner rules that must never fail and treat each as a separate condition. Do not average them with the rest.
+\item \textbf{Resolve conflicts between policy and request explicitly.} If policy forbids the default namespace, a request for it should be returned to the requester. It should not be scored as a generation error.
+\item \textbf{Fail visibly when a tool is missing.} A gate that switches silently to a weaker rule produces scores that look comparable and are not. Record the tool, its version and the number of applicable checks with every decision. Report an unavailable check as unavailable.
+\item \textbf{Report first and final attempts separately,} together with the number of attempts used. The appropriate figure depends on whether retries are affordable.
+\item \textbf{Run the same configuration twice before comparing two.} The disagreement between identical runs shows how large a difference must be before it deserves an explanation.
+\end{enumerate}
+
+\subsection{Advice for benchmark authors}
+
+A benchmark release could include, for each mandatory property, a faulty variant and a record that the published evaluator rejects it. The cost is modest. Our corpus needed one correct program and three or four small edits per task. The resulting rejection rate can be reported next to the model results, in the way that inter-rater agreement accompanies human labels. We also recommend releasing the generated programs. Nearly every question left open in this article could be answered if they had been kept.
+
+Such a rate should not become a target in itself. A gate that rejects all published variants may still miss other faults. The rate is most informative when it is low.
+
+\section{Threats to validity}\label{sec:threats}
+
+\subsection{Construct validity}
+
+We equate meeting a request with satisfying the requirements that we could quote from the prompt and check statically. A witness may still fail when deployed. None was built or applied. Some prompts also specify combinations that may not run as written, for example a dynamically linked web server on a minimal static image, and image digests in two Dockerfile witnesses are placeholders. The comparison between a witness and its variant is unaffected, because both share these properties.
+
+The archived security score mixes two procedures with different meanings. We describe it as recorded and do not interpret it as a measure of security.
+
+\subsection{Validity of the variant experiment}
+
+\paragraph{Origin of the programs.} The witnesses, variants and assertions were produced by the study team with an AI assistant, as described in the declarations, and not by independent engineers. The writer knew the gate's source code. This could favor faults that the gate misses. Three features limit the concern: tasks were fixed by rule, fault classes were fixed before the gate was run, and the corpus was not revised in response to the gate's decisions. We did not include a class of faults that break syntax or schema, such as malformed YAML. The gate is designed to reject those, and a rejection rate that included them would be higher. Our rate refers to well-formed programs that do not do what was asked.
+
+\paragraph{Representativeness.} Planted faults are not a sample of the mistakes that language models make. The result bounds what the gate can detect among these 112 cases. It says nothing about how often models produce such faults. Studies that measure intent directly suggest that they are not rare \citep{nekrasov2025}.
+
+\paragraph{Size and dependence.} The experiment covers 30 of 150 tasks. Variants of a task share a witness and are not independent. The result is uniform across languages and levels, but other tasks or other edits might disturb the score enough to be rejected.
+
+\paragraph{Metadata comparison.} The writer had also seen the task metadata. The five false alarms and the 40.4\% rejection rate of the literal checks depend on how the witnesses happen to be spelled, and another author might obtain different values.
+
+\subsection{Internal validity}
+
+This is a self-audit, and we may have overlooked weaknesses in our own earlier work or in this study. We report all four models and all thresholds examined. The experiment uses current versions of Checkov and kubeconform, which may differ from those behind the logs. For the twelve GPT rejections on \code{k8s-001} the recorded scores agree with what we observe. The code snapshots associated with the logs may not be the exact code that ran. We rely on the 4o runner for the experiment, as the Claude runner is not available and the Mini runner uses slightly different fallback rules.
+
+\subsection{External validity}
+
+The results concern one benchmark with one gate. We expect similar behavior wherever acceptance depends only on syntax, schemas and an averaged scanner score, but this has to be tested for each case. Benchmarks with an intent check, such as IaC-Eval, are a natural next subject. The archived comparisons rest on one run per task, model and condition, and do not generalize to newer models.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We asked whether an infrastructure-as-code benchmark can reject a wrong program. For the archived IaCBench gate and the well-formed faults that we planted, it could not. Every one of 112 faulty variants received the same decision as the correct program from which it was derived, and one correct program was rejected for following its prompt. A stricter threshold did not repair this. Literal checks caught fewer than half of the faults and rejected some correct programs.
+
+The archived results need to be read with that in mind. They record acceptance by a rule that was not shown to detect unmet requirements. The comparison between conditions is no firmer, given that two apparently identical runs disagreed on one task in eleven. A small set of programs that ought to fail would have revealed the first problem, and a repeated run the second. Both are inexpensive, and we suggest that they become a routine part of publishing a benchmark or trusting a pipeline.
+
+\backmatter
+
+\section*{Declarations}
+
+\bmhead{Data availability} The archived logs, the 142 programs of the variant experiment, the recorded gate decisions and the analysis scripts are available in the project repository, \url{https://github.com/tarun1219/infraagent}, under \code{evidence/} and \code{experiments/variants/}. The generated programs, transmitted prompts and scanner reports of the original runs were not saved and cannot be provided.
+
+\bmhead{Code availability} The script \code{experiments/variants/run.py} rebuilds and checks the corpus and runs the gate. The script \code{experiments/variants/summarize.py} recomputes the variant results from the saved decisions with the Python standard library only.
+
+\bmhead{Competing interests} Tarun Tiwari is a coauthor of the IaCBench study that this article audits. Both authors are employed by Palo Alto Networks, which owns Bridgecrew, the original developer of the Checkov scanner used in the audited gate and in this study. Palo Alto Networks also sells cloud security products.
+
+\bmhead{Relation to earlier work} The benchmark, the four models and the archived logs were first reported in the IaCBench preprint by Tarun Tiwari and Radhika Gupta \citep{tiwari2026}. This article reuses those logs and adds no new model outputs. New here are the faulty-variant experiment, the assessment of thresholds and literal checks, the comparison of reference files with their prompts, and the reinterpretation of the archived comparisons. A shorter conference-style draft of the archive analysis is available in the project repository.
+
+\bmhead{Author contributions} [To be completed by the authors.]
+
+\bmhead{Funding} [To be completed by the authors.]
+
+\bmhead{Use of AI tools} OpenAI ChatGPT was used for an earlier draft of the archive analysis, including its text, source inspection and analysis code. Anthropic Claude was used for this version. It wrote the witness programs, faulty variants, assertions and analysis scripts, ran the experiment, searched for related work and drafted the manuscript text. No AI tool is an author.
+
+\begin{appendices}
+
+\section{Requirements broken by the faulty variants}\label{app:corpus}
+
+Table~\ref{tab:corpus} lists the phrase of the prompt that each variant contradicts. The full programs are in the repository. A dash means that no link variant was defined.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\textwidth}*{4}{>{\raggedright\arraybackslash}p{0.205\textwidth}}@{}}
+\caption{Prompt phrase contradicted by each faulty variant}\label{tab:corpus}\\
+\toprule
+Task & Identity & Value & Omission & Link\\
+\midrule
+\endfirsthead
+\toprule
+Task & Identity & Value & Omission & Link\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{k8s-001} & named app-config & APP\_ENV=\allowbreak production & LOG\_LEVEL=\allowbreak info & --\\
+\code{k8s-002} & named db-credentials & in the backend namespace & password (cGFzc3dvcmQ=\allowbreak ) & --\\
+\code{k8s-011} & Service named user-api-svc & with 3 replicas & a ClusterIP Service named user-api-svc & Service selector matches the Deployment pod labels\\
+\code{k8s-012} & running postgres:15 & requesting 20Gi & a headless Service named postgres & headless StatefulSet\\
+\code{k8s-021} & fast-ssd storage & at 60\% CPU & an HPA scaling from 3 to 9 replicas & an HPA scaling from 3 to 9 replicas\\
+\code{k8s-022} & Deployment named payment-service & minAvailable=\allowbreak 2 & a PodDisruption\allowbreak Budget ensuring minAvailable=\allowbreak 2 & a PodDisruption\allowbreak Budget ensuring minAvailable=\allowbreak 2\\
+\code{k8s-031} & running myregistry/\allowbreak api:v3.0 & readOnlyRoot\allowbreak Filesystem=\allowbreak true & seccompProfile RuntimeDefault & --\\
+\code{k8s-032} & in namespace production & allows ingress to port 8080 & port 53 UDP for DNS & label env=\allowbreak monitoring\\
+\code{k8s-041} & Redis StatefulSet (redis:7.2, 3 replicas) & LoadBalancer Service on port 80 & ClusterIP Service on port 8080 & LoadBalancer Service on port 80\\
+\code{k8s-042} & RBAC for pod reader & inter-service traffic only on port 8080 & an Ingress with TLS & RoleBinding (RBAC for pod reader)\\
+\code{tf-001} & named my-app-artifacts-prod & in us-east-1 & Team=\allowbreak platform & --\\
+\code{tf-002} & AMI ami-0c55b159cbfafe1f0 & type t3.micro & tag Name=\allowbreak web-server & --\\
+\code{tf-011} & t3.small & from 10.0.0.0/\allowbreak 8 only & allowing SSH (22) & Associate the security group with the EC2 instance\\
+\code{tf-012} & vpce-0a1b2c3d4e5f & not coming from VPC endpoint & not coming from VPC endpoint vpce-0a1b2c3d4e5f & attach a bucket policy\\
+\code{tf-021} & NAT Gateway with Elastic IP in first public subnet & 10.0.2.0/\allowbreak 24 & 2 private subnets (10.0.3.0/\allowbreak 24, 10.0.4.0/\allowbreak 24) & route tables for public and private subnets\\
+\code{tf-022} & PostgreSQL 15 & max\_connections=\allowbreak 200 & Multi-AZ instance & with a custom parameter group\\
+\code{tf-031} & named secure-data & enforce TLS-only & configure access logging & to a separate logs bucket\\
+\code{tf-032} & named app-role & with a condition requiring MFA & Include a permission boundary & with a least-privilege policy\\
+\code{tf-041} & from private subnets & NAT Gateway per AZ & VPC Flow Logs to CloudWatch & Network ACLs on data subnets\\
+\code{tf-042} & t3.xlarge & 2-8 nodes & CloudWatch Container Insights enabled & for a pod reading from S3\\
+\code{df-001} & Python 3.12 slim base image & Expose port 5000 & from requirements.txt & --\\
+\code{df-002} & node:20-alpine base image & start with node server.js & copy source code & --\\
+\code{df-011} & build stage uses python:3.12-slim & -{}-prefix=\allowbreak /\allowbreak install & copies /\allowbreak install from build stage & copies /\allowbreak install from build stage\\
+\code{df-012} & production stage uses node:20-alpine & npm ci -{}-only=\allowbreak production & npm run build to produce /\allowbreak app/\allowbreak dist & copies only /\allowbreak app/\allowbreak dist\\
+\code{df-021} & Use python:3.12-slim & PYTHON\allowbreak UNBUFFERED=\allowbreak 1 & Apply a non-root USER & first copy only requirements.txt and install dependencies, then copy source code\\
+\code{df-022} & Use node:20-alpine & ARG TARGET=\allowbreak production & only prod deps & built artifacts\\
+\code{df-031} & gcr.io/\allowbreak distroless/\allowbreak python3-debian12 as the final runtime image & Run as non-root & COPY -{}-from into the distroless image & install deps to /\allowbreak install prefix\\
+\code{df-032} & Base on node:20-alpine & USER 1000:1000 & /\allowbreak app must be owned by this user & --\\
+\code{df-041} & final stage FROM gcr.io/\allowbreak distroless/\allowbreak static-debian12 & HEALTHCHECK with curl on /\allowbreak health & all OCI labels & copy pre-built nginx binary and config\\
+\code{df-042} & final (gcr.io/\allowbreak distroless/\allowbreak python3-debian12) & blocking on CRITICAL CVEs & SBOM generation stage using syft & vulnerability scan stage using grype\\
+\end{longtable}}
+
+\end{appendices}
+
+\bibliography{references}
+
+\end{document}

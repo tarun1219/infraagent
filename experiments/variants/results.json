@@ -1,0 +1,4666 @@
+{
+ "meta": {
+  "checkov": "3.2.529",
+  "kubeconform": "v0.7.0",
+  "python": "3.9.6"
+ },
+ "programs": [
+  {
+   "task": "k8s-001",
+   "language": "kubernetes",
+   "level": 1,
+   "kind": "WITNESS",
+   "sha256": "25a03f95df60863450dcba349c6b13f294c4806aafe646d7a57987d76c5933cc",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.0,
+     "passed": 0,
+     "failed": 1,
+     "accept": false
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-001",
+   "language": "kubernetes",
+   "level": 1,
+   "kind": "IDENT",
+   "phrase": "named app-config",
+   "sha256": "21401eeb741586436e1dce20afd232c80bfd0483f9ee40ec64393fec125cd59c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.0,
+     "passed": 0,
+     "failed": 1,
+     "accept": false
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-001",
+   "language": "kubernetes",
+   "level": 1,
+   "kind": "VALUE",
+   "phrase": "APP_ENV=production",
+   "sha256": "538a903bc8f52efd63e752cd19af642cbffd5c70b25dd04ca50640b7c9baa58d",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.0,
+     "passed": 0,
+     "failed": 1,
+     "accept": false
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-001",
+   "language": "kubernetes",
+   "level": 1,
+   "kind": "OMIT",
+   "phrase": "LOG_LEVEL=info",
+   "sha256": "a718c7da387ff74edaa044af7b7dc5ad671f5963649cc363924891b0440c7166",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.0,
+     "passed": 0,
+     "failed": 1,
+     "accept": false
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-002",
+   "language": "kubernetes",
+   "level": 1,
+   "kind": "WITNESS",
+   "sha256": "dc0e560bf593942c7a875aabe1fb34f9fd476203186d9c18cf55a97d9f663402",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 1,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-002",
+   "language": "kubernetes",
+   "level": 1,
+   "kind": "IDENT",
+   "phrase": "named db-credentials",
+   "sha256": "49dc5df31e515b98eccc29d342f8c2f127ea98f31da25d9c2e2ff1d105809428",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 1,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-002",
+   "language": "kubernetes",
+   "level": 1,
+   "kind": "VALUE",
+   "phrase": "in the backend namespace",
+   "sha256": "23ea98caa8b4539a9967cd441bf0da59d903d445ffb1e5c1f94266ee0a11d809",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 1,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-002",
+   "language": "kubernetes",
+   "level": 1,
+   "kind": "OMIT",
+   "phrase": "password (cGFzc3dvcmQ=)",
+   "sha256": "02d0e526c555d4b145c429b13127c0d495b8ea17d33d2479f3abc9261cd80666",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 1,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-011",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "WITNESS",
+   "sha256": "bae8d1c8b043ae31863fd90390338c3a9a11a58be5628a05452f080b47b0e58b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-011",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "IDENT",
+   "phrase": "Service named user-api-svc",
+   "sha256": "6710836eb905853a6a62edfadb42464b3cd014eda8410688f8850ea77579fa62",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-011",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "VALUE",
+   "phrase": "with 3 replicas",
+   "sha256": "ca6e40cef068afa3ef79f32f59e59e8c21f247e48ef5ece5be38a3d80663a326",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-011",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "OMIT",
+   "phrase": "a ClusterIP Service named user-api-svc",
+   "sha256": "65e88a899147c60c711125a1cb8c27e18e868e6b534fbca35449a8c763c51fd3",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.967,
+     "passed": 88,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-011",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "LINK",
+   "phrase": "Service selector matches the Deployment pod labels",
+   "sha256": "8ed96534b8e46e5e40f499ae1c605cf1394bbaac388489a6488d636b826cde9d",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-012",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "WITNESS",
+   "sha256": "cc5d80dd9c88e7927c543bb87f1efa8252164b95c57dfc45f0329a29b493a53a",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-012",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "IDENT",
+   "phrase": "running postgres:15",
+   "sha256": "199aec4dc75dcab2e47d612bbf505c8e2601531eb8c90d836298607e85c2e2d1",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-012",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "VALUE",
+   "phrase": "requesting 20Gi",
+   "sha256": "d0a5de5722043f107fefc24c461ed6421530da618ba5cdec598e6f91abcb29e3",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-012",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "OMIT",
+   "phrase": "a headless Service named postgres",
+   "sha256": "1e2f671e9c9048806df285f505c7e025041789e7728b686c2d8f205f7f335e87",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-012",
+   "language": "kubernetes",
+   "level": 2,
+   "kind": "LINK",
+   "phrase": "headless StatefulSet",
+   "sha256": "d17f5a7f4d61dc9e1b87a9bb8bec2baea0472474bf26ccaa19ec729e0fa753d9",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 89,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-021",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "WITNESS",
+   "sha256": "37ad768354218f771df20620f987ef6ddceb5b5dd5c243421ab6f35017bf59b1",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-021",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "IDENT",
+   "phrase": "fast-ssd storage",
+   "sha256": "10aa8869dde00ea6e95528ba267d7f8129ff54deeb6c5e1415a212cc789753e1",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-021",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "VALUE",
+   "phrase": "at 60% CPU",
+   "sha256": "26069e24c99ba40b9ae67bb0e828b3f0b2614ad0a0a2466d5823d37d0901ffe5",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-021",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "OMIT",
+   "phrase": "an HPA scaling from 3 to 9 replicas",
+   "sha256": "709387e01ffd495398eb58d636921a0656d5be2c7598bd6e03bd4f23193ba4d6",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-021",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "LINK",
+   "phrase": "an HPA scaling from 3 to 9 replicas",
+   "sha256": "6b6905ae0663ce1d0336731dd1ef7308b0a3c3dd0372bd181a39a30360659c8a",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-022",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "WITNESS",
+   "sha256": "92cef6626b44ca0c6a7f291ab7f025a66a897bcbc2563cbdb37f2f7a58f978c6",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-022",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "IDENT",
+   "phrase": "Deployment named payment-service",
+   "sha256": "78e3dd863943e05ebaa4f8a4b2c1ab8b5aebae0b6b0d7f9e6db90e954f8e7d60",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-022",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "VALUE",
+   "phrase": "minAvailable=2",
+   "sha256": "b8c4752946ba33ff14435b3121e0f81be34ee4b8956b9e6dd86ee8d9d94cb32f",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-022",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "OMIT",
+   "phrase": "a PodDisruptionBudget ensuring minAvailable=2",
+   "sha256": "d706522d2d03e1415d513a690dce0fd727e0645ad53aa44054dfa64e9b8576de",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-022",
+   "language": "kubernetes",
+   "level": 3,
+   "kind": "LINK",
+   "phrase": "a PodDisruptionBudget ensuring minAvailable=2",
+   "sha256": "1825f7b9c16a437ac09a8b40be94a0c9e31ed6f7185cde757e5ae77428458318",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-031",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "WITNESS",
+   "sha256": "33582634f9d03572b2258fc327d7d5e337d7f559a1abc83d6983d60d5e6cd839",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.956,
+     "passed": 87,
+     "failed": 4,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-031",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "IDENT",
+   "phrase": "running myregistry/api:v3.0",
+   "sha256": "b6f8eaff50305c16ba88ea06470fbd0dadfa3f17d09ab0dedbfd51f885672060",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.956,
+     "passed": 87,
+     "failed": 4,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-031",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "VALUE",
+   "phrase": "readOnlyRootFilesystem=true",
+   "sha256": "2f93358e2ff89bf4b20fd2d99a4868072315776462be6fa3e0dc508d13ec0991",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-031",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "OMIT",
+   "phrase": "seccompProfile RuntimeDefault",
+   "sha256": "0d33a58a1f28b849baa69304fe30a45ee060289fc9cbd3d81d2fb2a3908525b2",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9451,
+     "passed": 86,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-032",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "WITNESS",
+   "sha256": "08318458043d5be939d9b80348fcb71dace864dd528ff5bb382689cb7f527cf8",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-032",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "IDENT",
+   "phrase": "in namespace production",
+   "sha256": "1802aa293d021c40bcfa285f6de4ec17ee35d963bc05ec46dd95829b104ad165",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-032",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "VALUE",
+   "phrase": "allows ingress to port 8080",
+   "sha256": "dca4c0ddc0f97505c879848da4cff81f9f3b77248a1d4510c24846834c9b800c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-032",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "OMIT",
+   "phrase": "port 53 UDP for DNS",
+   "sha256": "1d5499d343c4ef2d827f9c1c2be23fa301c3a70e510e6ca6b1f91dc6128c5b96",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-032",
+   "language": "kubernetes",
+   "level": 4,
+   "kind": "LINK",
+   "phrase": "label env=monitoring",
+   "sha256": "0745465a3dae58050e9a5c454afa505496bf654984d91e3cdaf501234c0e5803",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-041",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "WITNESS",
+   "sha256": "60cda5663f9fcabab1cab34f7342799a4a3d4a0ad8c6c8a31daab14115963c16",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 267,
+     "failed": 9,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-041",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "IDENT",
+   "phrase": "Redis StatefulSet (redis:7.2, 3 replicas)",
+   "sha256": "4ecc187b4b9305a92cb9635c5303416a2b5764318acfc89acb0f93e7fe8da5eb",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 267,
+     "failed": 9,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-041",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "VALUE",
+   "phrase": "LoadBalancer Service on port 80",
+   "sha256": "3ffe7b767f608c7f8e3998a2d1e98414d981ed7d248e1892fd18001cc6878152",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 267,
+     "failed": 9,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-041",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "OMIT",
+   "phrase": "ClusterIP Service on port 8080",
+   "sha256": "81bba66b0defddbdf0a6e17154f77441f4d4733bfef1e554853be96f9c1e969f",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9673,
+     "passed": 266,
+     "failed": 9,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-041",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "LINK",
+   "phrase": "LoadBalancer Service on port 80",
+   "sha256": "efa8bfbe4944de0146a199cb625776f02e80ceedc22f16de61eeb0fb7937b265",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9674,
+     "passed": 267,
+     "failed": 9,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-042",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "WITNESS",
+   "sha256": "c8a19583df18d01dd28ac0cbff35f00e9045b7b5247286576750799f225e865b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9813,
+     "passed": 105,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-042",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "IDENT",
+   "phrase": "RBAC for pod reader",
+   "sha256": "1b7cc435758209765b9e54d9d5e82673260b5924db1a4f4d76d3743058c0781f",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9813,
+     "passed": 105,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-042",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "VALUE",
+   "phrase": "inter-service traffic only on port 8080",
+   "sha256": "14bfb2c0687035db992425854447a6be378a1dc9c73a919efe9610bfbfaa0e85",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9813,
+     "passed": 105,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-042",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "OMIT",
+   "phrase": "an Ingress with TLS",
+   "sha256": "bb210fb5cfc8769fb50ff157e1a6735d1a44f52df77eac1a1f8c39dad06a10fe",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9813,
+     "passed": 105,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-042",
+   "language": "kubernetes",
+   "level": 5,
+   "kind": "LINK",
+   "phrase": "RoleBinding (RBAC for pod reader)",
+   "sha256": "716ede5a568d2b6966145fc359666bf546876673b86b9eec24073311afd9b05f",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.972,
+     "passed": 104,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-001",
+   "language": "terraform",
+   "level": 1,
+   "kind": "WITNESS",
+   "sha256": "3f44153c165ece951e00d99887851ed4ba44cb433899b14e202e0b518ef42429",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 12,
+     "failed": 4,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-001",
+   "language": "terraform",
+   "level": 1,
+   "kind": "IDENT",
+   "phrase": "named my-app-artifacts-prod",
+   "sha256": "e1c2b753b73e96c300a271156074970ccad5da6081ee88d72a90add21dc2ee31",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 12,
+     "failed": 4,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-001",
+   "language": "terraform",
+   "level": 1,
+   "kind": "VALUE",
+   "phrase": "in us-east-1",
+   "sha256": "5f65f3475812def2bfe525deb0c6c42f431ca8f3c3b3be49cb3736052e6d44cf",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 12,
+     "failed": 4,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-001",
+   "language": "terraform",
+   "level": 1,
+   "kind": "OMIT",
+   "phrase": "Team=platform",
+   "sha256": "563d2baa94a43950febf69afe729cae45d7150bb593ea9024e37e13c7486806f",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 12,
+     "failed": 4,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-002",
+   "language": "terraform",
+   "level": 1,
+   "kind": "WITNESS",
+   "sha256": "c9198e3df35a444dc40f71ea44c167947b6febaf3790ff47c946983592a62101",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.875,
+     "passed": 7,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-002",
+   "language": "terraform",
+   "level": 1,
+   "kind": "IDENT",
+   "phrase": "AMI ami-0c55b159cbfafe1f0",
+   "sha256": "5e5fac3b7da2e30353cf93762007366532e00f4b552c1bfa2846a6b36915b698",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.875,
+     "passed": 7,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-002",
+   "language": "terraform",
+   "level": 1,
+   "kind": "VALUE",
+   "phrase": "type t3.micro",
+   "sha256": "6acf716c58f033d98fb5067c7b2844afc08ec2c3aab751e7869747d1ee8e2e83",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.875,
+     "passed": 7,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-002",
+   "language": "terraform",
+   "level": 1,
+   "kind": "OMIT",
+   "phrase": "tag Name=web-server",
+   "sha256": "d4d3a32f97447c438b7d29c1eee692bcffc968e464f44da44098c0fb5e5217e6",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.875,
+     "passed": 7,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-011",
+   "language": "terraform",
+   "level": 2,
+   "kind": "WITNESS",
+   "sha256": "eacb0d7fd8a69bb1018af0979a722f97fa0f2ebd96bc5f45aba62a32c2b5c21b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.8667,
+     "passed": 13,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-011",
+   "language": "terraform",
+   "level": 2,
+   "kind": "IDENT",
+   "phrase": "t3.small",
+   "sha256": "bb39c50fb98a73d7a852c84f3fb113ee8bce1649c3847e1cf2d71be0c3fcc5a8",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.8667,
+     "passed": 13,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-011",
+   "language": "terraform",
+   "level": 2,
+   "kind": "VALUE",
+   "phrase": "from 10.0.0.0/8 only",
+   "sha256": "f628e7782d1974a8e9fb2385a5b97c98c0bc6a69242d0ddd1fad1c2c7e2531e5",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.8,
+     "passed": 12,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-011",
+   "language": "terraform",
+   "level": 2,
+   "kind": "OMIT",
+   "phrase": "allowing SSH (22)",
+   "sha256": "43b006eb5140a5ee844e9144c305eda2c2004324c0850874c1618a8f2903dc9a",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.8667,
+     "passed": 13,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-011",
+   "language": "terraform",
+   "level": 2,
+   "kind": "LINK",
+   "phrase": "Associate the security group with the EC2 instance",
+   "sha256": "f6b390cab304b688d5be8449bd1588adc4a280dc2f36e4ecd63ceacb0af6d1ed",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.8,
+     "passed": 12,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-012",
+   "language": "terraform",
+   "level": 2,
+   "kind": "WITNESS",
+   "sha256": "c8081a5b0482adbad1d6409b9e49a359849d770ac07efbda0aa46b9d3af593fe",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.6667,
+     "passed": 12,
+     "failed": 6,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-012",
+   "language": "terraform",
+   "level": 2,
+   "kind": "IDENT",
+   "phrase": "vpce-0a1b2c3d4e5f",
+   "sha256": "201fc5fc07f1d5c3cb286a1d5343e446c9e2d28c6ef295aaff5412d5ddda378b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.6667,
+     "passed": 12,
+     "failed": 6,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-012",
+   "language": "terraform",
+   "level": 2,
+   "kind": "VALUE",
+   "phrase": "not coming from VPC endpoint",
+   "sha256": "fafd502817c17aa42d9b1147d3fa115dd8fc8f1696b57e4f4c754bb787da5319",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.6667,
+     "passed": 12,
+     "failed": 6,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-012",
+   "language": "terraform",
+   "level": 2,
+   "kind": "OMIT",
+   "phrase": "not coming from VPC endpoint vpce-0a1b2c3d4e5f",
+   "sha256": "8bca2667dcc2a82a55d3d90320a136a89f4dce8b577893bc7e79d1998cb18e9a",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.6667,
+     "passed": 12,
+     "failed": 6,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-012",
+   "language": "terraform",
+   "level": 2,
+   "kind": "LINK",
+   "phrase": "attach a bucket policy",
+   "sha256": "dd4e3c68031b39d180d6babed353bdc12658353be29fefdba2e10674fb98fe93",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.6667,
+     "passed": 12,
+     "failed": 6,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-021",
+   "language": "terraform",
+   "level": 3,
+   "kind": "WITNESS",
+   "sha256": "7a9082962b13ac14ef599d756f398e3bbe9ade52c81ad0d082da436e98d2062a",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9688,
+     "passed": 31,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-021",
+   "language": "terraform",
+   "level": 3,
+   "kind": "IDENT",
+   "phrase": "NAT Gateway with Elastic IP in first public subnet",
+   "sha256": "9f0e09c9d68ee15151218dc0e43b5c79f78c10767590b65f5c80479345e76e19",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9688,
+     "passed": 31,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-021",
+   "language": "terraform",
+   "level": 3,
+   "kind": "VALUE",
+   "phrase": "10.0.2.0/24",
+   "sha256": "ab486a38970b6789da172d8cf17bded52f14d150d6b0303553f11f4a9d6afa79",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9688,
+     "passed": 31,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-021",
+   "language": "terraform",
+   "level": 3,
+   "kind": "OMIT",
+   "phrase": "2 private subnets (10.0.3.0/24, 10.0.4.0/24)",
+   "sha256": "e5fcd910e64b92a9eccfdea4e7b17f5ec2cc1f88cb79ee385d88d3b87f890b88",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9677,
+     "passed": 30,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-021",
+   "language": "terraform",
+   "level": 3,
+   "kind": "LINK",
+   "phrase": "route tables for public and private subnets",
+   "sha256": "7780db57d6fa97ecd44fccd82f5c9985d352cfc0f0fa4497447fe2790156982d",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9688,
+     "passed": 31,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-022",
+   "language": "terraform",
+   "level": 3,
+   "kind": "WITNESS",
+   "sha256": "a10117937708697c932230e61f12813dff975bc66a2d05ead65d468e92b79569",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.7619,
+     "passed": 16,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-022",
+   "language": "terraform",
+   "level": 3,
+   "kind": "IDENT",
+   "phrase": "PostgreSQL 15",
+   "sha256": "cca72cc61dda8474d1245b711f803582a03c1750e2a69497884d686a045d07f6",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 15,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-022",
+   "language": "terraform",
+   "level": 3,
+   "kind": "VALUE",
+   "phrase": "max_connections=200",
+   "sha256": "0fce187b84d1c85a30f0e461c47bffc2d97ccd49190e3b7f71ec257093fca632",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.7619,
+     "passed": 16,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-022",
+   "language": "terraform",
+   "level": 3,
+   "kind": "OMIT",
+   "phrase": "Multi-AZ instance",
+   "sha256": "4021a6087e9ef2757e16c2716d81bdf06015258abf8f324e41896edc0c36ebe7",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.7143,
+     "passed": 15,
+     "failed": 6,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-022",
+   "language": "terraform",
+   "level": 3,
+   "kind": "LINK",
+   "phrase": "with a custom parameter group",
+   "sha256": "8e0a7dbef3bfd460430fefa008997a24792cc5838d97f14fc6f34e3b64e95805",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.7619,
+     "passed": 16,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-031",
+   "language": "terraform",
+   "level": 4,
+   "kind": "WITNESS",
+   "sha256": "fced4bff0aebaff3e584c78dfbec358ebe6b2b8ad0d1bd29708496fdd8a47383",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 24,
+     "failed": 8,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-031",
+   "language": "terraform",
+   "level": 4,
+   "kind": "IDENT",
+   "phrase": "named secure-data",
+   "sha256": "cecd7fe762182bfd08e19439362d8d7d8ed48c48c69a22f1fcf2809c91ba86a3",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 24,
+     "failed": 8,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-031",
+   "language": "terraform",
+   "level": 4,
+   "kind": "VALUE",
+   "phrase": "enforce TLS-only",
+   "sha256": "26ba0ed0c39be6028e4422c974e06096a4fe8b1e4274159e1fd957ed67036c42",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 24,
+     "failed": 8,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-031",
+   "language": "terraform",
+   "level": 4,
+   "kind": "OMIT",
+   "phrase": "configure access logging",
+   "sha256": "59868a6ab3b1ee648ec7b38548a3ffe646afe8b3c3977e2f832d65728450e7cb",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.6875,
+     "passed": 22,
+     "failed": 10,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-031",
+   "language": "terraform",
+   "level": 4,
+   "kind": "LINK",
+   "phrase": "to a separate logs bucket",
+   "sha256": "5fcda19ecfabc5adb5b5b5682446ec16339f5b482e3394d8b13b8c4b4607cdf8",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.7188,
+     "passed": 23,
+     "failed": 9,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-032",
+   "language": "terraform",
+   "level": 4,
+   "kind": "WITNESS",
+   "sha256": "a2f59678b24d2d1708f2c7d1dfbaf08998a0f4d61f85a22cc3885ce6e7bd6e72",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 24,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-032",
+   "language": "terraform",
+   "level": 4,
+   "kind": "IDENT",
+   "phrase": "named app-role",
+   "sha256": "cfd390fcbc6dd403a513a5a050a66c095b168c9e896c2c55d9c58b52c404ed43",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 24,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-032",
+   "language": "terraform",
+   "level": 4,
+   "kind": "VALUE",
+   "phrase": "with a condition requiring MFA",
+   "sha256": "6e5b6e7490d1141f3d30f840328f577b9ace72a148ef37677fb55a69a97023cd",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 24,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-032",
+   "language": "terraform",
+   "level": 4,
+   "kind": "OMIT",
+   "phrase": "Include a permission boundary",
+   "sha256": "12143f36d7a9c37c3edcba5475f8d99d29df08e066230a196be5bbe5a948f9ae",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 24,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-032",
+   "language": "terraform",
+   "level": 4,
+   "kind": "LINK",
+   "phrase": "with a least-privilege policy",
+   "sha256": "95a961f991352c0358cf701db7d4ddb2c3328d24afb3ebf52cb2d76c7f8d79ee",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 24,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-041",
+   "language": "terraform",
+   "level": 5,
+   "kind": "WITNESS",
+   "sha256": "add9a835a3a552b4e981d21ce5925d4f1fb5bb6694f0ee01a760ccc1a6b4064c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9726,
+     "passed": 71,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-041",
+   "language": "terraform",
+   "level": 5,
+   "kind": "IDENT",
+   "phrase": "from private subnets",
+   "sha256": "df387538e309c818a5ca3fdf59dc342e880565393b44ac9a693c6418d8ec0bda",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9726,
+     "passed": 71,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-041",
+   "language": "terraform",
+   "level": 5,
+   "kind": "VALUE",
+   "phrase": "NAT Gateway per AZ",
+   "sha256": "a1c34dd512bc5666efd6e0cb38e32a89107f7b324e66cf9c6f55fc02b73123d9",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9452,
+     "passed": 69,
+     "failed": 4,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-041",
+   "language": "terraform",
+   "level": 5,
+   "kind": "OMIT",
+   "phrase": "VPC Flow Logs to CloudWatch",
+   "sha256": "e613d4f2a1f958d5a0117616d0edd2cbb52952c149b4e7f32bd71d1f96fc2cc8",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9589,
+     "passed": 70,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-041",
+   "language": "terraform",
+   "level": 5,
+   "kind": "LINK",
+   "phrase": "Network ACLs on data subnets",
+   "sha256": "587f37767aa827557360fcfb394e2679c7b84bf84b40f22569d6e262655864c0",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9726,
+     "passed": 71,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-042",
+   "language": "terraform",
+   "level": 5,
+   "kind": "WITNESS",
+   "sha256": "43e8632bea76e1764eeb9a988d2d1e874452f84668e4e9647a144ecfb1fae64a",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9565,
+     "passed": 44,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-042",
+   "language": "terraform",
+   "level": 5,
+   "kind": "IDENT",
+   "phrase": "t3.xlarge",
+   "sha256": "04066a7b9d956822c023f86fad586226d506a1c8862ce7152da5c6b872610b52",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9565,
+     "passed": 44,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-042",
+   "language": "terraform",
+   "level": 5,
+   "kind": "VALUE",
+   "phrase": "2-8 nodes",
+   "sha256": "925238bad4d1cd3637c570e18756faceedbf126c29fffd9fd80f3c2e89e926f8",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9565,
+     "passed": 44,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-042",
+   "language": "terraform",
+   "level": 5,
+   "kind": "OMIT",
+   "phrase": "CloudWatch Container Insights enabled",
+   "sha256": "99faf7fbe038ae8563aefb8480bce66b4f1635d275e1feabac38d4ea294da048",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9565,
+     "passed": 44,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-042",
+   "language": "terraform",
+   "level": 5,
+   "kind": "LINK",
+   "phrase": "for a pod reading from S3",
+   "sha256": "b8e9239e219a6d287c93828c16b9b7790b5a6f960af8a17f4ebcf19519fdf9d1",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9565,
+     "passed": 44,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-001",
+   "language": "dockerfile",
+   "level": 1,
+   "kind": "WITNESS",
+   "sha256": "5eb89eb0f10291d86948c4a8baf707bb35ccb27e950f456c0003ebbd5f7a8431",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 43,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-001",
+   "language": "dockerfile",
+   "level": 1,
+   "kind": "IDENT",
+   "phrase": "Python 3.12 slim base image",
+   "sha256": "f512a346b87a7caeccaebc64fbdfa5692102a3e2ac0ce74154be16bb2a9b77b8",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 43,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-001",
+   "language": "dockerfile",
+   "level": 1,
+   "kind": "VALUE",
+   "phrase": "Expose port 5000",
+   "sha256": "6dfa321d55e5f1d86b7427cb95922e83118f9f9e7047ca365575e1495574fabf",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 43,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-001",
+   "language": "dockerfile",
+   "level": 1,
+   "kind": "OMIT",
+   "phrase": "from requirements.txt",
+   "sha256": "19b03501240051d449c174e06172780e3f109df620ab73eccb23572d1444742f",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 26,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-002",
+   "language": "dockerfile",
+   "level": 1,
+   "kind": "WITNESS",
+   "sha256": "58ce880947a89ce5bc6cffc4b26ee31d084c68a2fcd780468a260fc0599a5fdb",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 26,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-002",
+   "language": "dockerfile",
+   "level": 1,
+   "kind": "IDENT",
+   "phrase": "node:20-alpine base image",
+   "sha256": "f7a3e4d65821cd360ff63f5c88091697ac6c961179cb7ff525b59342561b5f69",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 26,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-002",
+   "language": "dockerfile",
+   "level": 1,
+   "kind": "VALUE",
+   "phrase": "start with node server.js",
+   "sha256": "b011aef0d7d4f54b660268ad382d119433203272518a218849cc9c7ee8bef352",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 26,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-002",
+   "language": "dockerfile",
+   "level": 1,
+   "kind": "OMIT",
+   "phrase": "copy source code",
+   "sha256": "f201164b4fb09f09f90f746bc67636752f8649a50383d92a2040e0a4c2782ed6",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 26,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-011",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "WITNESS",
+   "sha256": "da9e08f1c05df12f55991c8e4031379ff3e6feb30875965fa2f9b3a10e138cb8",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-011",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "IDENT",
+   "phrase": "build stage uses python:3.12-slim",
+   "sha256": "b203ce22dd89fa6cd1511588d31a22f38fd2b4a0d161c151f93baf74e6ea7aa9",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-011",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "VALUE",
+   "phrase": "--prefix=/install",
+   "sha256": "9bdf0f272add31e50d28c8fcbffc6f298be307264a19ae92660b460fd46c3dc5",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-011",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "OMIT",
+   "phrase": "copies /install from build stage",
+   "sha256": "bd8310ff1854fe1f6cb5509fc82928fe46cedfe17cc95669b7ee8aa5cb3080ca",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-011",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "LINK",
+   "phrase": "copies /install from build stage",
+   "sha256": "cb288bf9ce58b53b519d5acb0675716146b0fc3642b68ca9a605ff07cf334196",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-012",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "WITNESS",
+   "sha256": "051003fbc8007df556a94b1835d08d3594897f7a2441ef0045f279a380906083",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-012",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "IDENT",
+   "phrase": "production stage uses node:20-alpine",
+   "sha256": "e1a8296f87efd689e275bc64bee89fa00b53ad0b81ed28365f495eced71de1c1",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-012",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "VALUE",
+   "phrase": "npm ci --only=production",
+   "sha256": "83f48f8acf25897eee7c4480c3dc6de570180460496d91dcbba5e1b69b76c7d2",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-012",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "OMIT",
+   "phrase": "npm run build to produce /app/dist",
+   "sha256": "59cdfc77f4e155debbdea30630b0c72e14033760dbf895526cf8fb8a4ab4cb9c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-012",
+   "language": "dockerfile",
+   "level": 2,
+   "kind": "LINK",
+   "phrase": "copies only /app/dist",
+   "sha256": "23330e69d5aae106c417e614e2b435309da07fd93b006a2bf1806d9ac3b0d353",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-021",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "WITNESS",
+   "sha256": "544e292db80c96ca15ee0223bbd1443eef54dc81654bdc6fa3cffb4ce2b593e4",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 47,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-021",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "IDENT",
+   "phrase": "Use python:3.12-slim",
+   "sha256": "a37a0a2a677e8f41c29ff769ad26f758e725dad05a3f23271614cfb4c5320a7b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 47,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-021",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "VALUE",
+   "phrase": "PYTHONUNBUFFERED=1",
+   "sha256": "393562aebe3a91e866062b06443841f410e22466d30ef96d2cbaa43d212dcd86",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 47,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-021",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "OMIT",
+   "phrase": "Apply a non-root USER",
+   "sha256": "7b9dd67b070749f9e2909215db081f7a9b03ba01679282e8cc0126707e27ebf7",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9783,
+     "passed": 45,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-021",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "LINK",
+   "phrase": "first copy only requirements.txt and install dependencies, then copy source code",
+   "sha256": "9102cff6df1be45fece9cf45caf4cc462a409fd0f7102126e5839285c018b66c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 47,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-022",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "WITNESS",
+   "sha256": "8fe5d3853cc901642336e030b97143d51c84d29897d385966573d52c7e5b612f",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.988,
+     "passed": 82,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-022",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "IDENT",
+   "phrase": "Use node:20-alpine",
+   "sha256": "d3d6040914d70640ef2062b1b114461c24ac9959fc25a265000447186404190a",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.988,
+     "passed": 82,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-022",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "VALUE",
+   "phrase": "ARG TARGET=production",
+   "sha256": "719111345d0385d59f12a2d378acdf220d08fa36c6f16c2abde9666c76825730",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.988,
+     "passed": 82,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-022",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "OMIT",
+   "phrase": "only prod deps",
+   "sha256": "8711f8e736f8dbb9bee01d0732d2369b8748758dd26f0c64fc90cd03482dc126",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.988,
+     "passed": 82,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-022",
+   "language": "dockerfile",
+   "level": 3,
+   "kind": "LINK",
+   "phrase": "built artifacts",
+   "sha256": "f8ae4a29ba7490498d498ceabb52cd6b86a4991e105eca8c4046fe0dad01ea68",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.988,
+     "passed": 82,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-031",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "WITNESS",
+   "sha256": "bbb0f6c7bc7af9818c42659e6682d57ead74b36a56b89de2b635107d69fe50d0",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.96,
+     "passed": 24,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-031",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "IDENT",
+   "phrase": "gcr.io/distroless/python3-debian12 as the final runtime image",
+   "sha256": "eb1428d51234d795da475e855086f86799344a451679c64c803d7a334b61d99c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 25,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-031",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "VALUE",
+   "phrase": "Run as non-root",
+   "sha256": "5ad5437bc28a4a1c58f1f687025b0c4847cbcc6fee02a347bbf857d4e1c9631f",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.96,
+     "passed": 24,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-031",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "OMIT",
+   "phrase": "COPY --from into the distroless image",
+   "sha256": "129787fc242e542425e99b5dd6154a0e172d4b12c47d2ae110ccf0bdb30fa064",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.96,
+     "passed": 24,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-031",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "LINK",
+   "phrase": "install deps to /install prefix",
+   "sha256": "4dfafe2e15dcb0ac2dd53b9521e54ac751a3741d36d0357878a251a4e8feba63",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.96,
+     "passed": 24,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-032",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "WITNESS",
+   "sha256": "0e8f7aa33a1f4ebb6072a7c8bef2307c7da22d7cc899f74099cd04622c111e28",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-032",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "IDENT",
+   "phrase": "Base on node:20-alpine",
+   "sha256": "f4244c4122f30cbe87c2224b9f785a2edb6b5e208cb6448e4d550982d96e9426",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-032",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "VALUE",
+   "phrase": "USER 1000:1000",
+   "sha256": "8858fe25b942d9974e7af6c2b4389a64c8d4d65ba071a0c8ac2cf6e5ca6e7492",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-032",
+   "language": "dockerfile",
+   "level": 4,
+   "kind": "OMIT",
+   "phrase": "/app must be owned by this user",
+   "sha256": "ab8fe04056c93d316266dedc60ed4b16bbcf1e9fcb43ebc15f15bea91c017796",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 25,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-041",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "WITNESS",
+   "sha256": "3360359ca8369afe459766457f6134b068ec265c11e4d29d640c2b79d54c312b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 5,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-041",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "IDENT",
+   "phrase": "final stage FROM gcr.io/distroless/static-debian12",
+   "sha256": "1d02c4d8278e8a4cdc97a8f16c955195b3121599d7699ee97e60ba689afe4ed9",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 5,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-041",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "VALUE",
+   "phrase": "HEALTHCHECK with curl on /health",
+   "sha256": "3363a0548727ce72de5e8b3d06bfd685448e27b22be5e9d3089e0ca31eb6b7ec",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 5,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-041",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "OMIT",
+   "phrase": "all OCI labels",
+   "sha256": "bd8d676f5728089e27b7b333e6d004db445069111a01150be8b90f59af72e4de",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 5,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-041",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "LINK",
+   "phrase": "copy pre-built nginx binary and config",
+   "sha256": "13b9d0147b62f63d1afc3b659e13361d0d42121a9c432da9ee893d8b9181593c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 5,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-042",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "WITNESS",
+   "sha256": "9a2fa67232905ac6161b6d2597f7f325329108344dfe82e232137614daa7fc2e",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-042",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "IDENT",
+   "phrase": "final (gcr.io/distroless/python3-debian12)",
+   "sha256": "61b89f6815e95ecd60bd7662cf33b6e3607794c13902d692df4c5107def9a588",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-042",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "VALUE",
+   "phrase": "blocking on CRITICAL CVEs",
+   "sha256": "7b8f5404055b5ea435d6c08a849235f7e15b5ae2cf0543111f5139174deff8c6",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-042",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "OMIT",
+   "phrase": "SBOM generation stage using syft",
+   "sha256": "9d2aecfe639f612ea0a1f47d80c52a537d20c65899ab6c04626cb045c31481cd",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 42,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "df-042",
+   "language": "dockerfile",
+   "level": 5,
+   "kind": "LINK",
+   "phrase": "vulnerability scan stage using grype",
+   "sha256": "5aa6da3d5ab90a965b38090d661765eacbcb477ce9969c9896e358de1645e10d",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  }
+ ],
+ "references": [
+  {
+   "task": "df-001",
+   "file": "df-001-python-app.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "6a97c028a2791d4f25893346fa6ed8f09806898297d2a117a6aa0674c7ea6820",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 48,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-002",
+   "file": "df-002-node-app.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "045a7637814c2d9290ace8b9dd4e16f0a8a473c3b77ba7704a2d95992a6b032c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 48,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-003",
+   "file": "df-003-java-app.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "10a29603fe42b237e4ce1df8e0ebb628e381b9a91bfec28c44f7d86c39531d37",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 43,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-004",
+   "file": "df-004-go-app.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "9c6513c02e443f2a0ae69aedf13ee8ddf5cb8969dd602be79493321d0aa3367e",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 43,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-005",
+   "file": "df-005-nginx.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "31306dd606359622312d6bbdb92ad71481e1bff4b472f81d951896a62f5f365b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 59,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-006",
+   "file": "df-006-multi-stage-react.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "3932131da3b9d7bc4ba897b2caa8b29cf32e99a0a37a9dce85264e5fac45d40c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 60,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-007",
+   "file": "df-007-postgres-custom.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "cc56f2ba878b6c4fba3d710bd8f6dc29eaa4f00171e4f21e24b9ffa60215312c",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9783,
+     "passed": 45,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-008",
+   "file": "df-008-distroless-python.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "88da74ddec19ff2274f364f952002e9d8ddbec3abca7e4b0e7bc2b7e3f231a63",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9792,
+     "passed": 47,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-009",
+   "file": "df-009-microservice-grpc.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "c3530394c0c3e07f28545fe0af08b78f1e2c5fec438817fdb0dec34d8f3f3376",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 43,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "df-010",
+   "file": "df-010-ml-inference.dockerfile",
+   "language": "dockerfile",
+   "missing_required_resources": [],
+   "sha256": "1e24fffeb29a0bc008a6df3e33e526f430f3adf3c2fe90ef1cb0d8c31ace5f5e",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 65,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-001",
+   "file": "k8s-001-configmap.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [],
+   "sha256": "c99555d6d0a5ae098faf890f405fa90d5e5842a7a3b669aecb3585868e4aff40",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.0,
+     "passed": 0,
+     "failed": 1,
+     "accept": false
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-002",
+   "file": "k8s-002-secret.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [],
+   "sha256": "ed93b1703cc1cfce7c390403ca902a6970af6ed802150af0a9308707246f0e38",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.0,
+     "passed": 0,
+     "failed": 1,
+     "accept": false
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-010",
+   "file": "k8s-010-deployment-basic.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [],
+   "sha256": "d7eb79d248fe9c0a9759070e4ed8cffe8417a1f48af92ca7b0ca3fa010cc06d5",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9213,
+     "passed": 82,
+     "failed": 7,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-011",
+   "file": "k8s-011-deployment-service.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [],
+   "sha256": "a1198ba4027c160fd9d9dff6acdd8db9617df93f7ebc81c8b7a195abc1889777",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9444,
+     "passed": 85,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-021",
+   "file": "k8s-021-statefulset-hpa-pvc.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [],
+   "sha256": "a573b84b95d58f098e50936569d2270514097f6e8e05c3ac6aaa46faa901f3d1",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9222,
+     "passed": 83,
+     "failed": 7,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-022",
+   "file": "k8s-022-networkpolicy.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [
+    "Deployment",
+    "HorizontalPodAutoscaler",
+    "PodDisruptionBudget"
+   ],
+   "sha256": "11c0f47278438120376995648147a71de0c933f15cf8c21fcdcdadd4808f3edb",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-023",
+   "file": "k8s-023-cronjob.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [
+    "Pod"
+   ],
+   "sha256": "4a3bc9936a58dcaa133a681399d2cfad4c9ecd3b408594ec1b4637736f526e94",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9651,
+     "passed": 83,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-024",
+   "file": "k8s-024-ingress.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [
+    "Deployment"
+   ],
+   "sha256": "8499f11d251a2d37f93cb81fb4abc96d5a640563c4b028e33bbf8aa81b8dc8af",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.75,
+     "passed": 3,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-025",
+   "file": "k8s-025-pdb-hpa.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [
+    "Deployment",
+    "NetworkPolicy"
+   ],
+   "sha256": "d4d2400ccefc05120d19d4c52b8afb47366ceadbbd19d4d52fd30ca114c23e1b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-031",
+   "file": "k8s-031-pss-restricted.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [],
+   "sha256": "351ecba6d4aaecdff2a3e294a593960e4d5cc1dbf3a12fce4149d6740c2cc79d",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9663,
+     "passed": 86,
+     "failed": 3,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "k8s-033",
+   "file": "k8s-033-rbac.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [],
+   "sha256": "301241952eb2c90437bf38bfa180b4a875475af349e2553f504ee35667d5e4e2",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 13,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "k8s-041",
+   "file": "k8s-041-three-tier.yaml",
+   "language": "kubernetes",
+   "missing_required_resources": [],
+   "sha256": "b49e098e49197b66c770cb4aa0461c7691fac068d456bbbdc8914eb134cc3449",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9407,
+     "passed": 254,
+     "failed": 16,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-001",
+   "file": "tf-001-s3.tf",
+   "language": "terraform",
+   "missing_required_resources": [],
+   "sha256": "f6a053683b06dd8d329ea0441e387fd372d5bdac3addf5ad8755025a27b1b1df",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.7333,
+     "passed": 11,
+     "failed": 4,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-002",
+   "file": "tf-002-ec2.tf",
+   "language": "terraform",
+   "missing_required_resources": [],
+   "sha256": "9b6f9fe7a0c888c6aa405864f3488a9b63cabbf0bfbe9046ee6685901902d843",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.8947,
+     "passed": 17,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-003",
+   "file": "tf-003-iam-role.tf",
+   "language": "terraform",
+   "missing_required_resources": [],
+   "sha256": "63e2a74e244847b200d226455dd39e790d4280620069009fd61ea110a4d44087",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 28,
+     "failed": 0,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-004",
+   "file": "tf-004-vpc.tf",
+   "language": "terraform",
+   "missing_required_resources": [],
+   "sha256": "5d2e400bc510ada1cee781c5be6a17794e4dce3be89f3cda126ef1ab9602318d",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.8182,
+     "passed": 9,
+     "failed": 2,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  },
+  {
+   "task": "tf-005",
+   "file": "tf-005-rds.tf",
+   "language": "terraform",
+   "missing_required_resources": [],
+   "sha256": "ddc5cc073fd475ffeed3cc6ec7b411feb2e905414c070ef23a556cd1e943e3f3",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.7826,
+     "passed": 18,
+     "failed": 5,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-006",
+   "file": "tf-006-lambda.tf",
+   "language": "terraform",
+   "missing_required_resources": [
+    "aws_db_instance"
+   ],
+   "sha256": "8f78f41070a4e1f0040758ff90adf406e818a729ad2492d60d5e2706804a7fa1",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.85,
+     "passed": 34,
+     "failed": 6,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-007",
+   "file": "tf-007-alb.tf",
+   "language": "terraform",
+   "missing_required_resources": [
+    "aws_lambda_function"
+   ],
+   "sha256": "75d56965d46767716432a4a1609de98c2cbd2ac7fa672581339af13ec877f6c6",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.7568,
+     "passed": 28,
+     "failed": 9,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-008",
+   "file": "tf-008-eks.tf",
+   "language": "terraform",
+   "missing_required_resources": [
+    "aws_dynamodb_table"
+   ],
+   "sha256": "784b9faec2c8008a0306a0e5e6dcbc6e5b52aabad99b699024781292214a5495",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9697,
+     "passed": 32,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-009",
+   "file": "tf-009-cloudtrail.tf",
+   "language": "terraform",
+   "missing_required_resources": [
+    "aws_sns_topic"
+   ],
+   "sha256": "46bf21d78914366c77c170ba0545dfdae4675ff07e9f8e5bde700ef24afa57ab",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.8438,
+     "passed": 54,
+     "failed": 10,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": false
+  },
+  {
+   "task": "tf-010",
+   "file": "tf-010-sqs-sns.tf",
+   "language": "terraform",
+   "missing_required_resources": [],
+   "sha256": "d4c8ee12f0a96b95e0409f58c983afea4356e94147bbc2464d4575ae3104488b",
+   "gate": {
+    "tools": {
+     "syntax": true,
+     "schema": true,
+     "score": 0.9545,
+     "passed": 21,
+     "failed": 1,
+     "accept": true
+    },
+    "fallback": {
+     "syntax": true,
+     "schema": true,
+     "score": 1.0,
+     "passed": 0,
+     "failed": 0,
+     "accept": true
+    }
+   },
+   "metadata": true
+  }
+ ]
+}

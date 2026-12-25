@@ -7,6 +7,9 @@ reproduce:
 test:
 	$(PYTHON) -m pytest -q
 
+variants:
+	$(PYTHON) scripts/variant_audit.py
+
 install:
 	$(PYTHON) -m pip install -r requirements.txt
 

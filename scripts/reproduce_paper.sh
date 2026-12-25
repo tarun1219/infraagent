@@ -8,3 +8,6 @@ trap 'rm -f "$tmp"' EXIT
 diff -u evidence/summary.json "$tmp"
 echo "Archive hashes and paired summary verified."
 "${PYTHON:-python3}" scripts/check_paper.py
+"${PYTHON:-python3}" scripts/variant_audit.py > "$tmp.variant"
+grep -q '"all_negative_fixtures_rejected": true' "$tmp.variant"
+rm -f "$tmp.variant"

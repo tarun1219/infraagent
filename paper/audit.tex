@@ -19,7 +19,7 @@
 \IEEEauthorblockA{Senior Software Engineering Manager\\\textit{Palo Alto Networks}\\Santa Clara, CA, USA}}
 \maketitle
 \begin{abstract}
-A benchmark can accept generated infrastructure without checking whether it implements the request. We audit 1,200 archived trajectories from four language models on 150 Kubernetes, Terraform and Dockerfile tasks. We retain 599 matched pairs after excluding an interrupted pair. Raising the score threshold from 0.50 to 0.75 changes 131 first-attempt decisions, 123 on Terraform and eight on Dockerfiles. Among 200 Claude Terraform first attempts with maximum security scores, 22 fail structural checks. The context-labelled arm trails by nine first passes and leads by six after retries. This reversal persists when each model is omitted in turn. Missing programs, incomplete scanner records and an apparently unused prompt prevent attribution to retrieval. We give a procedure for testing whether an evaluation rule distinguishes an acceptable program from a task-specific failure.
+A benchmark can accept generated infrastructure without checking whether it implements the request. We audit 1,200 archived trajectories from four language models on 150 Kubernetes, Terraform and Dockerfile tasks. We retain 599 matched pairs after excluding an interrupted pair. Raising the score threshold from 0.50 to 0.75 changes 131 first-attempt decisions, 123 on Terraform and eight on Dockerfiles. Among 200 Claude Terraform first attempts with maximum security scores, 22 fail structural checks. The context-labelled arm trails by nine first passes and leads by six after retries. This reversal persists when each model is omitted in turn. A deterministic negative-fixture control rejects 150 of 150 requirement-violating variants. Missing programs, incomplete scanner records and an apparently unused prompt prevent attribution to retrieval. We give a procedure for testing whether an evaluation rule distinguishes an acceptable program from a task-specific failure.
 \end{abstract}
 \begin{IEEEkeywords}
 Infrastructure as code, test oracles, AI testing, reproducibility, code generation
@@ -37,6 +37,8 @@ We ask three research questions.
 \item[\textbf{RQ2}] How do task-level differences between the two condition labels change when retries are included?
 \item[\textbf{RQ3}] Which claims about retrieval, security and task fulfillment can the archived measurements support?
 \end{enumerate}
+
+The study contributes a matched accounting of 599 complete pairs, a language-stratified threshold analysis, a source audit of prompt and validator paths, and a deterministic negative-fixture control for task contracts. The control is an evaluator test, not new model evidence.
 
 We distinguish three sources of evidence. These are a decision recoverable from the logs, an implementation path visible in source, and a property of the generated program. Only the first two are available here. This distinction guides a reusable check of the test oracle, the rule that decides whether an output meets a requirement.
 
@@ -320,7 +322,7 @@ Retaining the last scored observation for the interrupted Haiku pair yields 147 
 The archive contains one trajectory per task, model and condition. Reusing a task across models creates dependence, and related prompts may cluster within languages. The eight exact comparisons are exploratory. None crosses 0.05 even before any adjustment. This does not bound the effect to a practically negligible range. The threshold grid was examined retrospectively, and the language-specific concentration is a finding for this archive. Generalizing it to newer models, different tools or unseen tasks requires independent evidence.
 
 \section{Reproducibility and Reporting}
-The supplement pairs archived logs with task metadata, source excerpts and a standard-library verifier for Tables II--IV and all three figures. Table I is a source inspection. We removed an organization identifier from the interruption message. A future release should preserve transmitted prompts, outputs, applicable checks, tool versions and task assertions by attempt ID. These would allow independent rescoring and investigation of disagreements.
+The supplement pairs archived logs with task metadata, source excerpts and a standard-library verifier for Tables II--IV and all three figures. A deterministic control creates one requirement-violating fixture per task and rejects all 150 fixtures. This tests the implemented gate, not model quality or historical outputs. Table I is a source inspection. We removed an organization identifier from the interruption message. A future release should preserve transmitted prompts, outputs, applicable checks, tool versions and task assertions by attempt ID. These would allow independent rescoring and investigation of disagreements.
 
 The verifier distinguishes a consistency check from an independent assessment. It compares the archived decisions with the recorded flags and scores and verifies the displayed counts. It would detect a changed table entry even if the underlying log stayed fixed. It would not detect a coherent but erroneous score assigned by a historical scanner. The latter question requires the missing program and rule trace.
 

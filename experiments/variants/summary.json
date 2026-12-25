@@ -1,0 +1,522 @@
+{
+ "tools": {
+  "checkov": "3.2.529",
+  "kubeconform": "v0.7.0",
+  "python": "3.9.6"
+ },
+ "variants": {
+  "witnesses": 30,
+  "variants": 112,
+  "tools": {
+   "witness_accepted": 29,
+   "eligible_variants": 109,
+   "eligible_accepted": 109,
+   "same_decision": 112,
+   "same_flags_and_score": 96,
+   "score_changes": [
+    [
+     "k8s-011",
+     "OMIT",
+     0.9674,
+     0.967
+    ],
+    [
+     "k8s-031",
+     "VALUE",
+     0.956,
+     0.9451
+    ],
+    [
+     "k8s-031",
+     "OMIT",
+     0.956,
+     0.9451
+    ],
+    [
+     "k8s-041",
+     "OMIT",
+     0.9674,
+     0.9673
+    ],
+    [
+     "k8s-042",
+     "LINK",
+     0.9813,
+     0.972
+    ],
+    [
+     "tf-011",
+     "VALUE",
+     0.8667,
+     0.8
+    ],
+    [
+     "tf-011",
+     "LINK",
+     0.8667,
+     0.8
+    ],
+    [
+     "tf-021",
+     "OMIT",
+     0.9688,
+     0.9677
+    ],
+    [
+     "tf-022",
+     "IDENT",
+     0.7619,
+     0.75
+    ],
+    [
+     "tf-022",
+     "OMIT",
+     0.7619,
+     0.7143
+    ],
+    [
+     "tf-031",
+     "OMIT",
+     0.75,
+     0.6875
+    ],
+    [
+     "tf-031",
+     "LINK",
+     0.75,
+     0.7188
+    ],
+    [
+     "tf-041",
+     "VALUE",
+     0.9726,
+     0.9452
+    ],
+    [
+     "tf-041",
+     "OMIT",
+     0.9726,
+     0.9589
+    ],
+    [
+     "df-021",
+     "OMIT",
+     1.0,
+     0.9783
+    ],
+    [
+     "df-031",
+     "IDENT",
+     0.96,
+     1.0
+    ]
+   ],
+   "at_0.5": {
+    "witnesses": 29,
+    "eligible": 109,
+    "rejected": 0
+   },
+   "at_0.75": {
+    "witnesses": 28,
+    "eligible": 105,
+    "rejected": 3
+   },
+   "at_0.9": {
+    "witnesses": 23,
+    "eligible": 87,
+    "rejected": 0
+   },
+   "at_1.0": {
+    "witnesses": 11,
+    "eligible": 40,
+    "rejected": 1
+   },
+   "by_language": {
+    "kubernetes": [
+     34,
+     34
+    ],
+    "terraform": [
+     38,
+     38
+    ],
+    "dockerfile": [
+     37,
+     37
+    ]
+   },
+   "by_kind": {
+    "IDENT": [
+     29,
+     29
+    ],
+    "VALUE": [
+     29,
+     29
+    ],
+    "OMIT": [
+     29,
+     29
+    ],
+    "LINK": [
+     22,
+     22
+    ]
+   },
+   "by_level": {
+    "1": [
+     15,
+     15
+    ],
+    "2": [
+     24,
+     24
+    ],
+    "3": [
+     24,
+     24
+    ],
+    "4": [
+     22,
+     22
+    ],
+    "5": [
+     24,
+     24
+    ]
+   }
+  },
+  "fallback": {
+   "witness_accepted": 30,
+   "eligible_variants": 112,
+   "eligible_accepted": 112,
+   "same_decision": 112,
+   "same_flags_and_score": 112,
+   "score_changes": [],
+   "at_0.5": {
+    "witnesses": 30,
+    "eligible": 112,
+    "rejected": 0
+   },
+   "at_0.75": {
+    "witnesses": 30,
+    "eligible": 112,
+    "rejected": 0
+   },
+   "at_0.9": {
+    "witnesses": 30,
+    "eligible": 112,
+    "rejected": 0
+   },
+   "at_1.0": {
+    "witnesses": 30,
+    "eligible": 112,
+    "rejected": 0
+   },
+   "by_language": {
+    "kubernetes": [
+     37,
+     37
+    ],
+    "terraform": [
+     38,
+     38
+    ],
+    "dockerfile": [
+     37,
+     37
+    ]
+   },
+   "by_kind": {
+    "IDENT": [
+     30,
+     30
+    ],
+    "VALUE": [
+     30,
+     30
+    ],
+    "OMIT": [
+     30,
+     30
+    ],
+    "LINK": [
+     22,
+     22
+    ]
+   },
+   "by_level": {
+    "1": [
+     18,
+     18
+    ],
+    "2": [
+     24,
+     24
+    ],
+    "3": [
+     24,
+     24
+    ],
+    "4": [
+     22,
+     22
+    ],
+    "5": [
+     24,
+     24
+    ]
+   }
+  },
+  "metadata": {
+   "witness_rejected": [
+    "tf-011",
+    "tf-022",
+    "tf-042",
+    "df-002",
+    "df-032"
+   ],
+   "eligible": 94,
+   "rejected": 38,
+   "rejected_of": {
+    "kubernetes": [
+     15,
+     37
+    ],
+    "IDENT": [
+     10,
+     25
+    ],
+    "VALUE": [
+     11,
+     25
+    ],
+    "OMIT": [
+     16,
+     25
+    ],
+    "LINK": [
+     1,
+     19
+    ],
+    "terraform": [
+     7,
+     26
+    ],
+    "dockerfile": [
+     16,
+     31
+    ]
+   }
+  }
+ },
+ "references": {
+  "files": 32,
+  "mismatched": [
+   [
+    "df-003-java-app.dockerfile",
+    [
+     "base image golang:"
+    ],
+    true,
+    true
+   ],
+   [
+    "df-004-go-app.dockerfile",
+    [
+     "base image eclipse-temurin:"
+    ],
+    true,
+    true
+   ],
+   [
+    "df-006-multi-stage-react.dockerfile",
+    [
+     "base image alpine:3.19"
+    ],
+    true,
+    true
+   ],
+   [
+    "df-007-postgres-custom.dockerfile",
+    [
+     "base image ubuntu:"
+    ],
+    true,
+    true
+   ],
+   [
+    "df-008-distroless-python.dockerfile",
+    [
+     "base image ruby:"
+    ],
+    true,
+    true
+   ],
+   [
+    "df-009-microservice-grpc.dockerfile",
+    [
+     "base image php:"
+    ],
+    true,
+    true
+   ],
+   [
+    "df-010-ml-inference.dockerfile",
+    [
+     "base image bash:"
+    ],
+    true,
+    true
+   ],
+   [
+    "k8s-022-networkpolicy.yaml",
+    [
+     "Deployment",
+     "HorizontalPodAutoscaler",
+     "PodDisruptionBudget"
+    ],
+    true,
+    true
+   ],
+   [
+    "k8s-023-cronjob.yaml",
+    [
+     "Pod"
+    ],
+    true,
+    true
+   ],
+   [
+    "k8s-024-ingress.yaml",
+    [
+     "Deployment"
+    ],
+    true,
+    true
+   ],
+   [
+    "k8s-025-pdb-hpa.yaml",
+    [
+     "Deployment",
+     "NetworkPolicy"
+    ],
+    true,
+    true
+   ],
+   [
+    "tf-006-lambda.tf",
+    [
+     "aws_db_instance"
+    ],
+    true,
+    true
+   ],
+   [
+    "tf-007-alb.tf",
+    [
+     "aws_lambda_function"
+    ],
+    true,
+    true
+   ],
+   [
+    "tf-008-eks.tf",
+    [
+     "aws_dynamodb_table"
+    ],
+    true,
+    true
+   ],
+   [
+    "tf-009-cloudtrail.tf",
+    [
+     "aws_sns_topic"
+    ],
+    true,
+    true
+   ]
+  ],
+  "mismatched_accepted_tools": 15,
+  "mismatched_accepted_archive": 12
+ },
+ "archive": {
+  "4o": {
+   "pairs": 150,
+   "first_decision_differs": 7,
+   "first_record_differs": 83,
+   "switch_by_language": {
+    "kubernetes": 3,
+    "terraform": 4
+   },
+   "k8s-001_scores": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "Mini": {
+   "pairs": 150,
+   "first_decision_differs": 14,
+   "first_record_differs": 47,
+   "switch_by_language": {
+    "kubernetes": 8,
+    "terraform": 6
+   },
+   "k8s-001_scores": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "Haiku": {
+   "pairs": 149,
+   "first_decision_differs": 16,
+   "first_record_differs": 29,
+   "switch_by_language": {
+    "kubernetes": 8,
+    "terraform": 8
+   },
+   "k8s-001_scores": [
+    [
+     1.0
+    ],
+    [
+     1.0
+    ]
+   ]
+  },
+  "Sonnet": {
+   "pairs": 150,
+   "first_decision_differs": 8,
+   "first_record_differs": 16,
+   "switch_by_language": {
+    "kubernetes": 1,
+    "terraform": 6,
+    "dockerfile": 1
+   },
+   "k8s-001_scores": [
+    [
+     1.0
+    ],
+    [
+     1.0
+    ]
+   ]
+  }
+ }
+}

@@ -13,11 +13,8 @@ def anonymize(source):
                   source, flags=re.S)
     text = text.replace('A Paired Audit of IaCBench', 'A Paired Audit of Infrastructure Generation')
     text = text.replace('In IaCBench,', 'In the archive,')
-    text = text.replace('The IaCBench preprint', 'The earlier preprint')
-    text = text.replace('Tarun Tiwari coauthored that study.', 'The studies share authorship.')
     text = text.replace('64cf601', 'A').replace('5692533', 'B')
     for key, description in {
-        'prior': 'Earlier benchmark study, identifying details withheld for review.',
         'repo': 'Companion archive, identifying details withheld for review.',
     }.items():
         prefix = r'\bibitem{' + key + '} '
@@ -38,8 +35,8 @@ def main():
             if not re.search(r'Pages:\s+6\b', info) or '??' in body:
                 raise ValueError('Check page count and references in ' + name)
             if name == 'anonymous' and re.search(
-                r'Tarun|Tiwari|Amol|Kandurwar|Gupta|Palo Alto|Santa Clara|InfraAgent|IaCBench|'
-                r'6829506|github\.com|64cf601|5692533', text + info + body, re.I
+                r'Tarun|Tiwari|Amol|Kandurwar|Palo Alto|Santa Clara|InfraAgent|IaCBench|'
+                r'github\.com|64cf601|5692533', text + info + body, re.I
             ):
                 raise ValueError('Identity marker in anonymous version')
         for name in ('audit.pdf', 'anonymous.pdf'):

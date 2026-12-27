@@ -1,10 +1,26 @@
 # IaCBench and InfraAgent
 
-[IEEE paper with authors and credentials](paper/audit.pdf) · [LaTeX source](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
-
 **Tarun Tiwari and Amol Kandurwar**
 
 Palo Alto Networks, Santa Clara, CA, USA
+
+## A Faulty-Variant Audit of Infrastructure-as-Code Evaluation in IaCBench
+
+[20-page manuscript (PDF)](paper/sqj/sqj.pdf) · [LaTeX source](paper/sqj/sqj.tex) · [Replication guide](paper/sqj/REPLICATION.md) · [Inspect all 112 edits](paper/sqj/edits.md)
+
+The manuscript examines 112 edits across 30 Kubernetes, Terraform and Dockerfile tasks. In 31 pairs across 20 tasks, a metadata check accepted the original file and rejected the edit even though the two structural flags and security score were identical. Any deterministic rule using only those three inputs must give both files the same decision.
+
+These are recorded decisions on constructed examples. The examples have not undergone independent human validation. The findings do not estimate how frequently generated programs violate requirements.
+
+Verify the saved measurements offline with Python 3.10 or newer from the repository root. This command makes no model calls and runs no scanners or deployments.
+
+```sh
+python3 -B paper/sqj/check.py
+```
+
+## Earlier six-page archive analysis
+
+[IEEE paper with authors and credentials](paper/audit.pdf) · [LaTeX source](paper/audit.tex) · [Reproduction guide](paper/REPRODUCTION.md) · [Evidence](evidence/summary.json)
 
 This six-page retrospective self-audit examines a 150-task snapshot of IaCBench. It contains 50 Kubernetes, 50 Terraform and 50 Dockerfile prompts, each divided evenly across five difficulty levels. The separate Python benchmark in iachench/benchmark.py is an expanded historical dataset.
 
